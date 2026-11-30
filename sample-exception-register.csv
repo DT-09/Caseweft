@@ -1,0 +1,4 @@
+invoice, purchase_order,supplier,sku,invoice_row,issue_code,finding,evidence,recommended_next_check,review_status
+INV-24018,PO-8801,Northstar Components,BRG-440,2,QTY_OVER_ORDERED,Quantity exceeds PO,"Invoice 120; PO ordered 100","Inspect approved PO amendment and confirm accepted quantity",Open
+INV-24019,PO-8802,Aster Industrial,VAL-210,3,PRICE_VARIANCE,Unit price differs,"Invoice USD 42.00; PO USD 40.00","Check contract or approved price amendment",Open
+INV-24018,PO-8801,Northstar Components,BRG-440,2,QTY_OVER_RECEIVED,Quantity exceeds receipts,"Invoice 120; recorded receipt 90","Check partial deliveries and receipt posting",Open
