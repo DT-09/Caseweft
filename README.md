@@ -1,30 +1,33 @@
 # Caseweft
 
-Caseweft is a browser-based accounts-payable exception review workbench. It compares invoice lines against purchase-order lines and, when supplied, goods-receipt records. It creates a traceable exception register and CSV handoff.
+Caseweft is a browser-based accounts-payable exception review demo and proposed fixed-scope review service.
 
-## Run
+## What it does
 
-Open `index.html` in a modern browser, or deploy this repository as a static Cloudflare Pages site with the repository root as the build output directory. No build step, database, API key or server is required.
+It compares invoice lines with purchase-order lines and optional goods-receipt records. It flags supported discrepancies, shows the source-row evidence and suggested next check, and exports a review register as CSV.
 
-## Included workflow
+## Live demo
 
-1. Load the included sample case or upload CSV files.
-2. Reconcile invoice lines against PO lines.
-3. Review issue codes and source-row evidence.
-4. Change review status in the workbench.
-5. Export the exception register as CSV.
+Open the deployed site (when connected to Cloudflare Pages) and use **Run the interactive demo**:
 
-## CSV schemas
+1. Load the fictional sample, or select non-confidential test CSVs.
+2. Run the review.
+3. Inspect exception evidence and change review statuses.
+4. Export the exception register.
 
-**Invoices** (required): `invoice_number,supplier,po_number,sku,quantity,unit_price,currency`
+The demo runs locally in the browser. It does not upload or retain selected files.
 
-**Purchase orders** (required): `po_number,supplier,sku,quantity,unit_price,currency`
+## CSV formats
 
-**Receipts** (optional): `po_number,supplier,sku,received_quantity`
+**Invoices:** `invoice_number,supplier,po_number,sku,quantity,unit_price,currency`
 
-Headers are case-insensitive; spaces are normalized to underscores. Files are limited to 10 MB and 50,000 data rows each.
+**Purchase orders:** `po_number,supplier,sku,quantity,unit_price,currency`
 
-## Current checks
+**Receipts (optional):** `po_number,supplier,sku,received_quantity`
+
+Headers are case-insensitive; spaces are normalized to underscores. Each file is limited to 10 MB and 50,000 data rows.
+
+## Checks
 
 - Missing invoice identifiers
 - Repeated invoice + SKU combinations (possible duplicates)
@@ -32,23 +35,27 @@ Headers are case-insensitive; spaces are normalized to underscores. Files are li
 - Supplier mismatch
 - Invoice quantity greater than PO quantity
 - Unit-price variance when currencies match
-- Currency mismatch (monetary comparison withheld)
+- Currency mismatch or missing currency (monetary comparison withheld)
 - Missing receipt line
 - Invoice quantity greater than recorded received quantity
 - Unreadable numeric fields
 
+## Commercial scope
+
+The proposed paid engagement is a **bounded invoice-to-PO exception review** using agreed exports. The handoff is an exception register, source-value comparison, suggested next checks and management summary.
+
+The service is not yet validated on a paying customer's live data. No customer savings, accuracy rate, testimonials, production references or recurring contracts are claimed. Fees and turnaround must be quoted only after the buyer's scope and sample format are understood; do not invent a fixed price before validating willingness to pay.
+
+A real engagement requires an authorised adult business representative to agree scope, fee, data permissions, secure transfer, confidentiality and delivery. Do not upload confidential or personal financial records to the public demo or GitHub issues. Start with redacted samples.
+
 ## Important limits
 
-- This is a review aid, not an accounting system, audit opinion, payment approval, or legal/tax determination.
-- Matching is based on PO number and SKU. It does not infer fuzzy matches.
-- Receipt quantities are summed for matching PO/SKU rows; duplicate source rows should be checked by the reviewer.
-- It does not currently reconcile payments, credit notes, amendments, taxes, freight, tolerances, multi-currency conversion, vendor statements, or ERP integrations.
-- It does not upload files or retain client data. The sample data is synthetic.
-- The sample case demonstrates mechanics only; it is not proof of customer savings or production accuracy.
-
-## Commercial operating boundary
-
-A paid engagement requires a separately agreed scope, fee, delivery date, data-processing permission, secure transfer method and authorised business contact. Do not use this public demo to submit confidential or personal financial records. Start with redacted samples. No payment is collected by this site.
+- Review aid only—not an accounting system, audit opinion, payment approval, or legal/tax determination.
+- Matching uses exact PO number + SKU; no fuzzy matching.
+- Receipt quantities are summed for matching PO/SKU rows; duplicate source rows need reviewer attention.
+- No payment reconciliation, credit notes, amendments, taxes, freight, tolerances, multi-currency conversion, vendor statements or ERP integrations.
+- The tool does not verify original document authenticity or detect every error or fraud.
+- Sample records are fictional and prove only the workflow format.
 
 ## Deploy to Cloudflare Pages
 
@@ -58,6 +65,6 @@ A paid engagement requires a separately agreed scope, fee, delivery date, data-p
 - Build output directory: `.` (repository root).
 - Deploy the `main` branch.
 
-## Status
+## Validation
 
-Functional static demo and sample exception workflow. Not yet validated against a client's live accounting exports or independently audited test corpus.
+GitHub Actions checks JavaScript syntax, required UI wiring, sample files and static demo constraints on every push and pull request.
