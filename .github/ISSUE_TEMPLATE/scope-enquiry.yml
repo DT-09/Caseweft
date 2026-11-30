@@ -1,0 +1,44 @@
+name: Caseweft scope enquiry
+description: Request a preliminary scope discussion for an AP exception review
+title: "Caseweft scope enquiry"
+labels: ["scope-enquiry"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Do not include invoices, supplier names, personal information, bank details, tax identifiers, confidential records, or private contact details. A public issue is only an expression of interest; it does not create an engagement.
+  - type: input
+    id: business_type
+    attributes:
+      label: Business type and country
+      placeholder: "For example, AP outsourcing provider — United States"
+    validations:
+      required: true
+  - type: input
+    id: volume
+    attributes:
+      label: Approximate invoice-line volume and review period
+      placeholder: "For example, 1,000 lines from one month"
+    validations:
+      required: true
+  - type: input
+    id: systems
+    attributes:
+      label: Source systems and available exports
+      placeholder: "ERP/accounting system; invoice, PO and receipt CSV availability"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What needs investigating?
+      description: Describe the operational problem without confidential details.
+    validations:
+      required: true
+  - type: checkboxes
+    id: acknowledgement
+    attributes:
+      label: Acknowledgement
+      options:
+        - label: I understand this is a public issue and will not post confidential or personal data.
+          required: true
