@@ -55,7 +55,7 @@ A paid engagement requires a separately agreed scope, fee, delivery date, data-p
 - Connect this GitHub repository to Cloudflare Pages.
 - Framework preset: **None**.
 - Build command: leave blank.
-- Build output directory: `/` (repository root).
+- Build output directory: `.` (repository root).
 - Deploy the `main` branch.
 
 ## Status
