@@ -26,3 +26,5 @@
 .finding-table select{background:#242620;color:var(--text);border:1px solid var(--line);padding:6px}
 .demo-limit{border-top:1px solid var(--line);padding-top:18px;margin-top:26px}
 @media(max-width:800px){.workbench{padding:55px 7vw}.upload-grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}}
+
+.pricing{padding:82px 10vw;border-top:1px solid #ffffff12;display:grid;grid-template-columns:1fr 1fr;gap:9vw;align-items:center;background:#1a1c19}.pricing h2{font:clamp(32px,4vw,49px)/1.12 var(--serif);font-weight:500;margin:16px 0}.pricing>div:first-child p{color:var(--muted);font-size:12px;max-width:380px}.price-card{border:1px solid var(--line);padding:28px;background:#22241f}.price{font:48px var(--serif);color:var(--text)}.price small{font:10px var(--mono);color:var(--gold)}.price-card ul{padding-left:18px;color:var(--muted);font-size:11px}.price-card li{padding:5px 0}.price-note{font-size:10px;color:var(--muted);border-top:1px solid var(--line);padding-top:15px;margin:20px 0}@media(max-width:800px){.pricing{grid-template-columns:1fr;padding:55px 7vw;gap:25px}}
