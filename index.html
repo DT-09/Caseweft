@@ -19,7 +19,7 @@
 </section>
 <section class="workbench" id="workbench">
 <div class="section-head"><div><div class="eyebrow">LIVE WORKBENCH</div><h2>Run an exception review</h2></div><button class="button subtle" id="sampleBtn">Load sample case ↻</button></div>
-<p class="section-intro">Start with the included sample, or load your own CSV files. Processing happens locally in this browser; files are not uploaded by this page.</p>
+<p class="section-intro">Start with the included sample, or load your own CSV files. Processing happens locally in this browser; files are not uploaded by this page.</p><p class="sample-links">CSV templates: <a href="sample-invoices.csv" download>Invoices ↓</a><a href="sample-purchase-orders.csv" download>Purchase orders ↓</a><a href="sample-receipts.csv" download>Receipts ↓</a></p>
 <div class="upload-grid">
 <label class="upload-card"><span class="step">01</span><strong>Invoices</strong><small>Required · invoice_number, supplier, po_number, sku, quantity, unit_price, currency</small><input type="file" id="invoiceFile" accept=".csv,text/csv"><span class="file-state" id="invoiceState">No file selected</span></label>
 <label class="upload-card"><span class="step">02</span><strong>Purchase orders</strong><small>Required · po_number, supplier, sku, quantity, unit_price, currency</small><input type="file" id="poFile" accept=".csv,text/csv"><span class="file-state" id="poState">No file selected</span></label>
@@ -30,7 +30,7 @@
 <div id="results" hidden>
 <div class="results-head"><div><div class="eyebrow">REVIEW OUTPUT</div><h3 id="resultTitle">Exception review</h3><p id="resultMeta"></p></div><button class="button outline" id="exportBtn">Export exception CSV ↓</button></div>
 <div class="metrics" id="metrics"></div>
-<div class="table-wrap"><table><thead><tr><th>Invoice / PO</th><th>Supplier · SKU</th><th>Finding</th><th>Evidence</th><th>Review status</th></tr></thead><tbody id="findingRows"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Invoice / PO</th><th>Supplier · SKU</th><th>Finding</th><th>Evidence</th><th>Recommended next check</th><th>Review status</th></tr></thead><tbody id="findingRows"></tbody></table></div>
 <div class="empty-state" id="emptyState" hidden>No exceptions were detected in the supplied records. This is not an audit opinion or proof that the source data is complete.</div>
 <div class="disclaimer">Review aid only. Findings depend on the accuracy and completeness of the supplied records. A human reviewer must verify source documents and decide any accounting or payment action.</div>
 </div>
