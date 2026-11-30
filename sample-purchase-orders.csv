@@ -1,0 +1,5 @@
+po_number,supplier,sku,quantity,unit_price,currency
+PO-8801,Northstar Components,BRG-440,100,18.50,USD
+PO-8802,Aster Industrial,VAL-210,60,40.00,USD
+PO-8801,Northstar Components,SEAL-12,50,4.20,USD
+PO-8803,Cedar Works,PMP-8,10,250.00,USD
