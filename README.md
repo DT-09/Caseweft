@@ -1,70 +1,44 @@
-# Caseweft
+# Aptivault Review
 
-Caseweft is a browser-based accounts-payable exception review demo and proposed fixed-scope review service.
+A service-led accounts-payable exception review offer, with a browser-local CSV workbench used as an internal analysis aid.
 
-## What it does
+## Commercial offer
 
-It compares invoice lines with purchase-order lines and optional goods-receipt records. It flags supported discrepancies, shows the source-row evidence and suggested next check, and exports a review register as CSV.
+**Introductory paid pilot: $300 USD**
+- Up to 100 invoice lines
+- One legal entity and one currency
+- Invoice and purchase-order exports; receipt export where available
+- Deliverables: exception register, evidence schedule, resolution brief, management summary
+- Turnaround agreed in writing after a redacted file-fit check
 
-## Live demo
+This is a proposed introductory price, not a validated market price or evidence of a paying customer. Additional volume, multiple entities, non-standard files and integrations require a separate written scope.
 
-Open the deployed site (when connected to Cloudflare Pages) and use **Run the interactive demo**:
+## Public site
 
-1. Load the fictional sample, or select non-confidential test CSVs.
-2. Run the review.
-3. Inspect exception evidence and change review statuses.
-4. Export the exception register.
+The root page is the commercial service website. `sample-report.html` is a fictional example of the client handoff format. All names and values in the sample are illustrative, not client results.
 
-The demo runs locally in the browser. It does not upload or retain selected files.
+## Workbench
 
-## CSV formats
+`app.js` contains the browser-local CSV reconciliation prototype. It compares invoice lines with PO lines and optional receipt records. It is an internal aid, not an accounting system, audit tool, ERP integration or payment workflow.
 
-**Invoices:** `invoice_number,supplier,po_number,sku,quantity,unit_price,currency`
+The workbench must not be used to process confidential customer records on the public website. Any real engagement requires an authorised business contact, explicit permission, agreed data-handling arrangements and a secure transfer method before data is accepted.
 
-**Purchase orders:** `po_number,supplier,sku,quantity,unit_price,currency`
+## Boundaries
 
-**Receipts (optional):** `po_number,supplier,sku,received_quantity`
+- No payment execution or approval.
+- No vendor communication or ERP write-back.
+- No tax, legal or audit opinion.
+- No guarantee that every error, duplicate or fraud indicator will be detected.
+- Human finance reviewers retain all accounting and payment decisions.
 
-Headers are case-insensitive; spaces are normalized to underscores. Each file is limited to 10 MB and 50,000 data rows.
+## Deployment
 
-## Checks
-
-- Missing invoice identifiers
-- Repeated invoice + SKU combinations (possible duplicates)
-- Missing or ambiguous PO line matches
-- Supplier mismatch
-- Invoice quantity greater than PO quantity
-- Unit-price variance when currencies match
-- Currency mismatch or missing currency (monetary comparison withheld)
-- Missing receipt line
-- Invoice quantity greater than recorded received quantity
-- Unreadable numeric fields
-
-## Commercial scope
-
-The proposed paid engagement is a **bounded invoice-to-PO exception review** using agreed exports. The handoff is an exception register, source-value comparison, suggested next checks and management summary.
-
-The service is not yet validated on a paying customer's live data. No customer savings, accuracy rate, testimonials, production references or recurring contracts are claimed. Fees and turnaround must be quoted only after the buyer's scope and sample format are understood; do not invent a fixed price before validating willingness to pay.
-
-A real engagement requires an authorised adult business representative to agree scope, fee, data permissions, secure transfer, confidentiality and delivery. Do not upload confidential or personal financial records to the public demo or GitHub issues. Start with redacted samples.
-
-## Important limits
-
-- Review aid only—not an accounting system, audit opinion, payment approval, or legal/tax determination.
-- Matching uses exact PO number + SKU; no fuzzy matching.
-- Receipt quantities are summed for matching PO/SKU rows; duplicate source rows need reviewer attention.
-- No payment reconciliation, credit notes, amendments, taxes, freight, tolerances, multi-currency conversion, vendor statements or ERP integrations.
-- The tool does not verify original document authenticity or detect every error or fraud.
-- Sample records are fictional and prove only the workflow format.
-
-## Deploy to Cloudflare Pages
-
-- Connect this GitHub repository to Cloudflare Pages.
-- Framework preset: **None**.
-- Build command: leave blank.
-- Build output directory: `.` (repository root).
-- Deploy the `main` branch.
+Cloudflare Pages project: `aptivault-review`
+- Framework preset: None
+- Build command: blank
+- Build output directory: `/`
+- Production branch: `main`
 
 ## Validation
 
-GitHub Actions checks JavaScript syntax, required UI wiring, sample files and static demo constraints on every push and pull request.
+The GitHub Actions workflow checks JavaScript syntax and static application wiring. It does not validate accounting correctness against client systems or establish commercial demand.
