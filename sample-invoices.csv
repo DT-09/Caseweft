@@ -1,0 +1,5 @@
+invoice_number,supplier,po_number,sku,quantity,unit_price,currency
+INV-24018,Northstar Components,PO-8801,BRG-440,120,18.50,USD
+INV-24019,Aster Industrial,PO-8802,VAL-210,60,42.00,USD
+INV-24020,Northstar Components,PO-8801,SEAL-12,50,4.20,USD
+INV-24021,Cedar Works,PO-8803,PMP-8,10,250.00,USD
