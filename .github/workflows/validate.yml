@@ -13,6 +13,8 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check app.js
+        run: node --check app.js && node --check reconciliation-core.js
+      - name: Test reconciliation engine
+        run: node --test tests/*.test.mjs
       - name: Validate static app wiring and sample files
         run: node scripts/validate.mjs
