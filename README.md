@@ -2,72 +2,53 @@
 
 **Evidence-first commercial reconciliation for FMCG finance and distribution teams.**
 
-Caseweft reviews distributor/SKU/period exports to surface differences across stock movement, primary and secondary sales, and trade-scheme claims. It is an independent review layer; it does not replace an ERP or DMS.
+Caseweft is an early-stage product for reconciling primary sales, secondary sales, distributor stock movement and trade-scheme claims. The first release works from customer-approved CSV exports. It does not replace an ERP or DMS.
 
-## Live product surface
+## Current production scope
 
-The production Pages deployment contains:
+- Public commercial website with a local-only fictional-data demo, design-partner enquiry intake, privacy notice and crawl metadata.
+- Deterministic review checks for stock roll-forward, claimed-versus-approved scheme value, primary/secondary sales direction, duplicate distributor/SKU/period keys, negative values and missing numeric fields.
+- Invitation-only customer workspace with password-based accounts, hashed passwords, short-lived server sessions, one-task trial entitlement and customer-scoped job history.
+- Server-side reconciliation endpoint with a bounded CSV payload and row limit. The raw CSV is processed in memory and is not stored as a source file.
+- Optional Workers AI commentary over deterministic findings. The model is not the accounting source of truth and cannot approve settlements or write to ERP/DMS.
+- Customer feedback capture, private operator review of accounts/jobs/feedback, account suspension and deletion controls.
+- PayPal subscription integration plumbing: client configuration, server-side subscription verification and signed webhook verification. Checkout remains disabled until the merchant has approved subscription plans and configures the required PayPal credentials/webhook.
 
-- A public commercial website and a browser-local sample review.
-- A deterministic reconciliation engine for stock roll-forward, claimed-versus-approved scheme value, primary/secondary sales direction, incomplete records and repeated distributor/SKU/period keys.
-- Source-row references, evidence descriptions and suggested next checks.
-- A private customer workspace with invitation-gated registration, password-based authentication, session cookies, account-scoped task history and workspace deletion.
-- A bounded investigation endpoint. CSV is submitted over HTTPS and processed in memory; the original file is not retained. Structured findings and task metadata are stored in D1.
-- Optional AI-generated commentary over deterministic findings. If the AI binding is unavailable, the engine falls back to rules-only output. The model does not decide accounting treatment, approve claims or post adjustments.
-- Reviewer feedback capture and an operator console for lead and workspace administration.
-- PayPal subscription integration code with server-side subscription lookup and webhook-signature verification.
+## Important product boundaries
 
-## Current production gates
+This is a controlled pilot release, not a fully mature enterprise SaaS platform.
 
-The public website and local demo are deployed. The customer workspace and billing code are present, but the production environment is **not yet open for paid customer onboarding**:
+- The customer workspace currently accepts CSV only (up to 500 KB and 3,000 rows per task).
+- XLSX, PDF, OCR, ERP/DMS connectors, automated scheduled jobs, and background queues are not implemented.
+- Original customer files are not retained. Derived review results are stored in D1 and are intended to be retained for up to 90 days. Cleanup is request-triggered, not a guaranteed scheduled deletion.
+- The feedback mechanism stores customer corrections for operator review. It does not automatically retrain the model or silently alter reconciliation rules.
+- The operator console is a token-protected internal route, not a substitute for a full enterprise identity and access-management system.
+- R2 provisioning could not be completed because R2 is not enabled on the Cloudflare account. The current task workflow does not require persistent source-file storage.
+- PayPal recurring subscriptions in INR are not supported. PayPal documents its Subscriptions API as available only to select partners. Indian merchants must verify eligibility and can only use supported cross-border currency flows. Do not activate checkout until the adult merchant account holder confirms eligibility and plan setup.
 
-- PayPal merchant credentials, three approved plan IDs and a webhook ID are not configured. Checkout correctly reports disabled until configuration is complete.
-- Invitation-only registration is disabled until the authorised operator configures the invite code.
-- The operator console remains locked until an authorised operator secret is configured.
-- The public enquiry endpoint is backed by the existing Cloudflare D1 database. Its operator review path still requires the operator secret.
-- The agent is a bounded reconciliation workflow with optional model commentary, not a general autonomous finance agent or an ERP/DMS integration.
-- No private object-storage upload pipeline, scheduled retention job, ERP write-back, payment execution, or automated claim approval is provided.
+A finding is a review signal, not proof of loss, misconduct or fraud. Timing, returns, units of measure, approvals, credit notes and source-system mappings require human verification.
 
-Do not advertise paid subscriptions, autonomous financial decisions, guaranteed savings, audit assurance or integrations that are not active and tested.
+## Security and operating model
 
-## Reconciliation method
+- Customer records are scoped by authenticated account ID in D1 queries.
+- Passwords are PBKDF2-hashed; session tokens are stored as SHA-256 hashes and delivered through Secure, HttpOnly, SameSite cookies.
+- Public demo files stay in the browser. Workspace CSV files are sent to a Pages Function over HTTPS and processed in memory.
+- Operator APIs require a separate server-side secret. The operator page is unlinked and marked noindex.
+- Never commit credentials or customer source files to this repository.
+- Before processing real customer records or accepting payment, an authorised adult business representative must approve contracts, data-processing terms, privacy obligations, payment-account ownership and customer onboarding.
 
-The current FMCG data contract expects these CSV columns:
+## Cloudflare
 
-`period, distributor, sku, opening_stock, primary_sales, secondary_sales, closing_stock, scheme_claimed, scheme_approved`
+The Pages project uses Cloudflare Pages Functions, D1 and Workers AI. A private R2 bucket could not be created because R2 has not been enabled on the account. The D1 schema is in migrations/.
 
-Configured checks:
+## Validation
 
-1. Stock roll-forward: opening stock + primary sales − secondary sales = closing stock.
-2. Claimed versus approved scheme value.
-3. Primary/secondary sales directional variance.
-4. Repeated distributor, SKU and period keys.
-5. Missing identifiers or unreadable numeric fields.
-6. Negative numeric values.
+Run with Node.js 22 or later:
 
-The checks are screening signals. Period cut-off, returns, transfers, unit-of-measure alignment, scheme eligibility and source mappings require human review. A variance is not proof of loss, misconduct or fraud.
+    npm test
 
-## Data handling and engagement boundaries
-
-- The public demo processes selected CSV files in the browser and does not upload them.
-- The private workspace sends a CSV to a Caseweft Pages Function over HTTPS for in-memory processing. The raw file is not stored as an uploaded object; structured findings and task metadata are stored in D1.
-- Workspace records are account-scoped. The current retention purge is performed when a new task runs; it is not a scheduled deletion service.
-- Enquiry and workspace data must not be treated as suitable for confidential production records until an authorised adult business representative has approved the written scope, confidentiality terms, data-processing terms, retention/deletion policy and security review.
-- Never submit bank details, tax identifiers, personal customer data or confidential source documents through the public enquiry form or browser demo.
-- Caseweft does not approve payments, post ledger adjustments, contact suppliers or provide audit, tax or legal opinions.
-
-## Deployment and verification
-
-The site is deployed on Cloudflare Pages from this repository. The Pages project uses Cloudflare D1 and Workers AI bindings.
-
-Run the local validation suite with Node.js 22 or later:
-
-```sh
-npm test
-```
-
-The suite checks the public demo, reconciliation engine, workspace wiring, authentication, agent routes, billing verification, operator controls and privacy boundaries. Passing tests do not replace live security testing, a privacy review, or customer file-fit validation.
+The GitHub Actions workflow also checks syntax for all Pages Functions and runs the platform/reconciliation assertions.
 
 ## Commercial status
 
-The design-partner offer is a pilot hypothesis, not validated willingness to pay. No customer results, testimonials, savings or recurring contracts are claimed. A real engagement requires a written scope, fee, timeline, authorised adult business representative and approved data-handling arrangements.
+The product is in design-partner validation. No paying customer, recurring contract, recovery result, ROI, testimonial or market share is claimed. The public site is designed to capture qualified inbound enquiries; it cannot guarantee inbound demand or same-day sales.
