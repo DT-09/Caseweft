@@ -13,13 +13,19 @@
   function render(leads) {
     $('leadRows').innerHTML = leads.length ? leads.map(lead => {
       const opts=['new','reviewing','qualified','closed'].map(v=>'<option value="'+v+'" '+(lead.status===v?'selected':'')+'>'+v+'</option>').join('');
-      return '<tr><td>'+esc(new Date(lead.created_at).toLocaleString())+'</td><td><b>'+esc(lead.company)+'</b><small>'+esc(lead.work_email)+'</small></td><td>'+esc(lead.role)+'<small>'+esc(lead.region)+'</small></td><td>'+esc(lead.monthly_volume||'—')+'</td><td>'+esc(lead.problem)+'</td><td><select data-lead="'+esc(lead.id)+'">'+opts+'</select></td></tr>';
+      return '<tr><td>'+esc(new Date(lead.created_at).toLocaleString())+'</td><td><b>'+esc(lead.company)+'</b><small>'+esc(lead.work_email)+'</small></td><td>'+esc(lead.role)+'<small>'+esc(lead.region)+'</small></td><td>'+esc(lead.monthly_volume||'—')+'</td><td>'+esc(lead.problem)+'</td><td><select data-lead="'+esc(lead.id)+'">'+opts+'</select><button class="button button-outline" data-delete="'+esc(lead.id)+'" type="button">Delete</button></td></tr>';
     }).join('') : '<tr><td colspan="6">No enquiries received yet.</td></tr>';
-    $('leadRows').querySelectorAll('select[data-lead]').forEach(select => select.addEventListener('change',async event=>{
+    $('leadRows').querySelectorAll('select[data-lead]').forEach(select => select.addEventListener('change',async()=>{
       select.disabled=true;
       try{await api('/api/operator/leads/'+encodeURIComponent(select.dataset.lead),{method:'PATCH',body:JSON.stringify({status:select.value})});status('Status updated and recorded in the operator audit log.');}
       catch(error){status(error.message);await refresh();}
       finally{select.disabled=false;}
+    }));
+    $('leadRows').querySelectorAll('button[data-delete]').forEach(button => button.addEventListener('click',async()=>{
+      if(!confirm('Permanently delete this enquiry?'))return;
+      button.disabled=true;
+      try{await api('/api/operator/leads/'+encodeURIComponent(button.dataset.delete),{method:'DELETE'});status('Enquiry deleted. A deletion event was recorded.');await refresh();}
+      catch(error){status(error.message);button.disabled=false;}
     }));
   }
   async function refresh(){
