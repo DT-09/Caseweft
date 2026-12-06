@@ -1,52 +1,73 @@
 # Caseweft
 
-**Caseweft is an evidence-first commercial reconciliation product for FMCG finance and distribution teams.**
+**Evidence-first commercial reconciliation for FMCG finance and distribution teams.**
 
-The initial product hypothesis is a cross-system review layer for distributor/SKU/period data: primary sales, secondary sales, distributor stock movement and trade-scheme claims. It starts with agreed exports before integrations are justified.
+Caseweft reviews distributor/SKU/period exports to surface differences across stock movement, primary and secondary sales, and trade-scheme claims. It is an independent review layer; it does not replace an ERP or DMS.
 
-## Current release
+## Live product surface
 
-The public site includes a browser-local review engine and a fictional FMCG dataset. It demonstrates deterministic checks for:
+The production Pages deployment contains:
+
+- A public commercial website and a browser-local sample review.
+- A deterministic reconciliation engine for stock roll-forward, claimed-versus-approved scheme value, primary/secondary sales direction, incomplete records and repeated distributor/SKU/period keys.
+- Source-row references, evidence descriptions and suggested next checks.
+- A private customer workspace with invitation-gated registration, password-based authentication, session cookies, account-scoped task history and workspace deletion.
+- A bounded investigation endpoint. CSV is submitted over HTTPS and processed in memory; the original file is not retained. Structured findings and task metadata are stored in D1.
+- Optional AI-generated commentary over deterministic findings. If the AI binding is unavailable, the engine falls back to rules-only output. The model does not decide accounting treatment, approve claims or post adjustments.
+- Reviewer feedback capture and an operator console for lead and workspace administration.
+- PayPal subscription integration code with server-side subscription lookup and webhook-signature verification.
+
+## Current production gates
+
+The public website and local demo are deployed. The customer workspace and billing code are present, but the production environment is **not yet open for paid customer onboarding**:
+
+- PayPal merchant credentials, three approved plan IDs and a webhook ID are not configured. Checkout correctly reports disabled until configuration is complete.
+- Invitation-only registration is disabled until the authorised operator configures the invite code.
+- The operator console remains locked until an authorised operator secret is configured.
+- The public enquiry endpoint is backed by the existing Cloudflare D1 database. Its operator review path still requires the operator secret.
+- The agent is a bounded reconciliation workflow with optional model commentary, not a general autonomous finance agent or an ERP/DMS integration.
+- No private object-storage upload pipeline, scheduled retention job, ERP write-back, payment execution, or automated claim approval is provided.
+
+Do not advertise paid subscriptions, autonomous financial decisions, guaranteed savings, audit assurance or integrations that are not active and tested.
+
+## Reconciliation method
+
+The current FMCG data contract expects these CSV columns:
+
+`period, distributor, sku, opening_stock, primary_sales, secondary_sales, closing_stock, scheme_claimed, scheme_approved`
+
+Configured checks:
 
 1. Stock roll-forward: opening stock + primary sales − secondary sales = closing stock.
-2. Claimed versus approved trade-scheme value.
-3. Primary/secondary directional mismatch.
+2. Claimed versus approved scheme value.
+3. Primary/secondary sales directional variance.
 4. Repeated distributor, SKU and period keys.
+5. Missing identifiers or unreadable numeric fields.
+6. Negative numeric values.
 
-The engine preserves source row references and returns evidence text and recommended next checks. It does not upload selected files, persist customer records, write to ERP/DMS systems, approve payments, or determine fraud. A variance is a review signal, not a financial conclusion.
+The checks are screening signals. Period cut-off, returns, transfers, unit-of-measure alignment, scheme eligibility and source mappings require human review. A variance is not proof of loss, misconduct or fraud.
 
-The design-partner enquiry form posts business contact details to a first-party Pages Function and stores them in Cloudflare D1. It applies field validation, consent, a honeypot and a basic hashed-IP rate limit. Enquiries are visible through an unlinked, noindex operator console. The operator API is locked until an authorised operator secret is configured in Cloudflare Pages settings. The token is entered in memory only and is not persisted in the browser.
+## Data handling and engagement boundaries
 
-## Product boundaries
+- The public demo processes selected CSV files in the browser and does not upload them.
+- The private workspace sends a CSV to a Caseweft Pages Function over HTTPS for in-memory processing. The raw file is not stored as an uploaded object; structured findings and task metadata are stored in D1.
+- Workspace records are account-scoped. The current retention purge is performed when a new task runs; it is not a scheduled deletion service.
+- Enquiry and workspace data must not be treated as suitable for confidential production records until an authorised adult business representative has approved the written scope, confidentiality terms, data-processing terms, retention/deletion policy and security review.
+- Never submit bank details, tax identifiers, personal customer data or confidential source documents through the public enquiry form or browser demo.
+- Caseweft does not approve payments, post ledger adjustments, contact suppliers or provide audit, tax or legal opinions.
 
-This repository is not yet a production multi-tenant SaaS platform. Customer identity and tenant isolation, customer workspaces, persistent customer file storage, background processing, generative AI agent, model feedback pipeline, subscription entitlements, PayPal checkout and webhook verification are not implemented in this release. Do not represent these capabilities as available.
+## Deployment and verification
 
-The operator console is a small lead-review tool, not a full internal control plane. It does not yet manage customer accounts, jobs, billing, agent policies or file retention.
+The site is deployed on Cloudflare Pages from this repository. The Pages project uses Cloudflare D1 and Workers AI bindings.
 
-A real engagement requires an authorised adult business representative to agree the scope, fee, timeline, confidentiality, data permissions and secure transfer. Payment accounts and contracts must be handled by an eligible adult account holder. Start with redacted exports. Do not upload confidential customer data to the public demo or post it in GitHub issues.
+Run the local validation suite with Node.js 22 or later:
 
-## Architecture direction
+```sh
+npm test
+```
 
-- Web and API: Cloudflare Pages and Pages Functions.
-- Relational metadata: Cloudflare D1 for enquiry intake and operator audit events.
-- Source files and deliverables: private Cloudflare R2 bucket with short-lived access, retention and deletion controls, once the customer workspace is implemented.
-- Reconciliation: deterministic JavaScript domain engine; source-linked evidence remains the system of record.
-- Agent layer: model-assisted investigation over verified findings, with tool allowlists, structured outputs, citations to source rows, human approval and a complete audit trail.
-- Billing: PayPal subscriptions only after server-side webhook verification, adult account ownership and tested entitlement enforcement.
-- Operator access: separately authenticated, least-privilege control plane. No public admin routes or secrets in source control.
+The suite checks the public demo, reconciliation engine, workspace wiring, authentication, agent routes, billing verification, operator controls and privacy boundaries. Passing tests do not replace live security testing, a privacy review, or customer file-fit validation.
 
-## Launch status
+## Commercial status
 
-The launch/caseweft-commercial-intelligence branch contains the redesigned public experience, the first FMCG reconciliation engine, D1-backed private enquiry intake and a token-gated operator lead-review page. It is a product preview, not a production billing or customer-data platform. Production release requires end-to-end security and live endpoint tests, operator-secret setup, customer identity and tenant isolation, file-handling controls, PayPal configuration, and buyer/file-fit validation.
-
-## Validation
-
-Run:
-
-    node --check app.js
-    node --check trade-engine.js
-    node --check functions/api/lead.js
-    node --check functions/api/operator/leads.js
-    node --check functions/api/operator/leads/[id].js
-    node --check operator.js
-    node scripts/validate.mjs
+The design-partner offer is a pilot hypothesis, not validated willingness to pay. No customer results, testimonials, savings or recurring contracts are claimed. A real engagement requires a written scope, fee, timeline, authorised adult business representative and approved data-handling arrangements.
