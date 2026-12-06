@@ -1,27 +1,35 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-const html=readFileSync('index.html','utf8');
-const js=readFileSync('app.js','utf8');
-const css=readFileSync('styles.css','utf8');
-for (const id of ['invoiceFile','poFile','receiptFile','sampleBtn','runBtn','exportBtn','errorBox','results','metrics','findingRows','emptyState','invoiceState','poState','receiptState']) {
-  assert.match(html,new RegExp('id="'+id+'"'),`Missing UI element: ${id}`);
-  assert.ok(js.includes("'"+id+"'"),`Application does not reference UI element: ${id}`);
+import '../trade-engine.js';
+
+const html = readFileSync('index.html','utf8');
+const js = readFileSync('app.js','utf8');
+const css = readFileSync('styles.css','utf8');
+const engine = globalThis.CaseweftTradeEngine;
+
+for (const id of ['menuToggle','tradeFile','fileState','loadSample','runReview','demoError','demoResults','demoEmpty','kpis','signalBars','findingBody','limitations','downloadReport']) {
+  assert.ok(html.includes('id="'+id+'"'), 'Missing UI element: '+id);
+  assert.ok(js.includes("'"+id+"'") || js.includes('"'+id+'"'), 'Application does not reference UI element: '+id);
 }
-assert.match(html,/<script src="app\.js"><\/script>/);
-assert.match(html,/<link rel="stylesheet" href="styles\.css">/);
-assert.match(html,/sample-invoices\.csv/);
-assert.match(html,/sample-purchase-orders\.csv/);
-assert.match(html,/sample-receipts\.csv/);
-assert.ok(js.includes('function csvParse('));
-assert.ok(js.includes('function reconcile('));
-assert.ok(js.includes('function nextAction('));
-assert.ok(js.includes('recommended_next_check'));
-assert.ok(js.includes('CURRENCY_MISSING'));
-assert.ok(!js.trim().endsWith('loadSample();'),'Sample data must not silently mix with uploaded customer files.');
-assert.ok(!/fetch\s*\(|XMLHttpRequest/.test(js),'Client files must not be transmitted by the demo.');
-for (const file of ['sample-invoices.csv','sample-purchase-orders.csv','sample-receipts.csv']) {
-  const content=readFileSync(file,'utf8');
-  assert.ok(content.split(/\r?\n/).length>1,`Empty sample: ${file}`);
-}
-assert.ok(css.includes('.workbench'));
-console.log('Caseweft static validation passed.');
+assert.match(html, /<script src="trade-engine\.js"><\/script>/);
+assert.match(html, /<script src="app\.js"><\/script>/);
+assert.match(html, /<link rel="stylesheet" href="styles\.css">/);
+assert.ok(html.includes('id="demo"') && html.includes('id="platform"') && html.includes('id="trust"'));
+assert.ok(engine && typeof engine.parseCSV === 'function' && typeof engine.analyse === 'function');
+assert.ok(!/fetch\s*\(|XMLHttpRequest/.test(js), 'Public demo must not transmit selected files.');
+
+const sample = [
+  {period:'2026-10',distributor:'A',sku:'X',opening_stock:'10',primary_sales:'8',secondary_sales:'12',closing_stock:'5',scheme_claimed:'120',scheme_approved:'100'},
+  {period:'2026-10',distributor:'B',sku:'Y',opening_stock:'5',primary_sales:'3',secondary_sales:'2',closing_stock:'6',scheme_claimed:'50',scheme_approved:'50'},
+  {period:'2026-10',distributor:'B',sku:'Y',opening_stock:'5',primary_sales:'3',secondary_sales:'2',closing_stock:'6',scheme_claimed:'50',scheme_approved:'50'}
+];
+const report = engine.analyse(sample);
+assert.equal(report.totals.rows, 3);
+assert.ok(report.findings.some(f=>f.code==='STOCK_ROLL_FORWARD'));
+assert.ok(report.findings.some(f=>f.code==='SCHEME_CLAIM_EXCEEDS_APPROVAL'));
+assert.ok(report.findings.some(f=>f.code==='DUPLICATE_PERIOD_KEY'));
+assert.ok(report.findings.every(f=>f.row !== undefined && f.nextAction));
+const csv = 'period,distributor,sku,opening_stock,primary_sales,secondary_sales,closing_stock,scheme_claimed,scheme_approved\n2026-10,A,X,10,8,12,5,120,100';
+assert.equal(engine.parseCSV(csv).length, 1);
+assert.ok(css.includes('.demo-shell') && css.includes('.module-grid') && css.includes('@media'));
+console.log('Caseweft FMCG engine and public demo validation passed.');
