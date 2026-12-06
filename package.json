@@ -1,0 +1,7 @@
+{
+  "name": "caseweft",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node scripts/validate.mjs" }
+}
