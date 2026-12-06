@@ -1,33 +1,104 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Caseweft prepares evidence-backed accounts-payable exception registers from invoice, purchase-order and goods-receipt CSV exports.">
-<meta name="theme-color" content="#171816">
-<title>Caseweft — AP Exception Review</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11130f">
+<meta name="description" content="Caseweft helps FMCG finance teams reconcile distributor sales, stock movement and trade-scheme claims with traceable, evidence-led reviews.">
+<meta property="og:title" content="Caseweft — Commercial clarity, down to the transaction">
+<meta property="og:description" content="Reconcile distributor sales, stock movement and scheme claims. Find the variance. Trace the evidence. Keep the decision with finance.">
+<title>Caseweft — Commercial Intelligence for FMCG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar"><a class="wordmark" href="#"><span class="mark">C</span> CASEWEFT <small>AP REVIEW</small></a><nav><a href="#service">Service</a><a href="#deliverables">Outputs</a><a href="#workbench">Demo</a><a href="#method">Method</a><a href="#enquiry">Enquire</a></nav><a class="nav-cta" href="#enquiry">Scope a review ↗</a></header>
-<main>
-<section class="hero"><div class="eyebrow">ACCOUNTS PAYABLE · EXCEPTION REVIEW</div><div class="hero-grid"><div><h1>Find the invoice<br>exceptions <em>before approval.</em></h1><p class="hero-copy">Caseweft turns invoice, purchase-order and goods-receipt exports into a traceable exception register your finance team can investigate.</p><div class="hero-actions"><a class="button primary" href="#enquiry">Request a scoped review ↗</a><a class="text-link" href="#workbench">Run the live demo ↓</a></div><div class="trustline"><span>CSV IN · CSV OUT</span><span>LOCAL BROWSER PROCESSING</span><span>HUMAN DECISION REQUIRED</span></div></div><aside class="hero-note"><span class="note-label">THE SERVICE</span><strong>A bounded review.<br>A usable handoff.</strong><p>We compare agreed invoice, PO and receipt exports, document exceptions and return a review pack. Your authorised finance team retains all accounting, supplier and payment decisions.</p><div class="note-rule"></div><small>No payment execution. No ERP write-back. No audit opinion.</small></aside></div></section>
-<section class="problem" id="service"><div class="eyebrow">THE PROBLEM</div><div class="problem-grid"><h2>Unresolved mismatches create manual work and payment risk.</h2><div><p>AP teams must identify which record conflicts, preserve the evidence and decide who should investigate. A generic red flag is not enough; a reviewer needs the invoice, PO and receipt values side by side.</p><p class="muted">Caseweft is designed for a bounded exception review—not continuous AP operations or statutory assurance.</p></div></div><div class="issue-strip"><span>PRICE VARIANCES</span><span>QUANTITY MISMATCHES</span><span>MISSING PO / RECEIPT</span><span>POSSIBLE DUPLICATES</span><span>SUPPLIER MISMATCHES</span></div></section>
-<section class="deliverables" id="deliverables"><div class="section-head"><div><div class="eyebrow">WHAT THE REVIEW RETURNS</div><h2>Evidence, not vague alerts.</h2></div><p>Defined outputs for a finance lead or AP operations provider to inspect and action.</p></div><div class="deliver-grid"><article><span>01 / REGISTER</span><h3>Exception register</h3><p>Flagged invoice lines, issue category, source row, evidence and review status in a CSV handoff.</p></article><article><span>02 / COMPARISON</span><h3>Source comparison</h3><p>Invoice, PO and receipt values compared on the fields supported by the supplied exports.</p></article><article><span>03 / NEXT CHECK</span><h3>Resolution prompts</h3><p>Suggested next checks for each flag. These are prompts for a qualified reviewer, not decisions.</p></article><article><span>04 / SUMMARY</span><h3>Management brief</h3><p>Coverage, exception counts and limitations, with a clear list of unresolved questions.</p></article></div><div class="sample-callout"><div><span class="eyebrow">ILLUSTRATIVE ONLY</span><strong>Inspect the sample report.</strong><p>Fictional records demonstrate the format. They are not customer results or proof of savings.</p></div><a class="button outline" href="review-pack.html">View complete sample review pack ↗</a></div></section>
-<section class="workbench" id="workbench"><div class="eyebrow">INTERACTIVE DEMO · RUNS IN THIS BROWSER</div><h2>Test the exception workflow.</h2><p class="workbench-intro">Load the fictional sample or use your own non-confidential test CSVs. Files stay in this browser session; the demo does not upload or store them.</p>
-<div class="upload-grid">
-<div class="upload-card"><strong>01 · Invoices</strong><p>invoice_number, supplier, po_number, sku, quantity, unit_price, currency</p><input id="invoiceFile" type="file" accept=".csv,text/csv"><small id="invoiceState">No file loaded</small></div>
-<div class="upload-card"><strong>02 · Purchase orders</strong><p>po_number, supplier, sku, quantity, unit_price, currency</p><input id="poFile" type="file" accept=".csv,text/csv"><small id="poState">No file loaded</small></div>
-<div class="upload-card"><strong>03 · Goods receipts (optional)</strong><p>po_number, supplier, sku, received_quantity</p><input id="receiptFile" type="file" accept=".csv,text/csv"><small id="receiptState">No file loaded</small></div>
-</div>
-<div class="demo-actions"><button class="button primary" id="sampleBtn" type="button">Load fictional sample</button><button class="button outline" id="runBtn" type="button">Run review</button><button class="button outline" id="exportBtn" type="button">Export exception CSV</button><a class="text-link" href="sample-invoices.csv">Sample invoices</a><a class="text-link" href="sample-purchase-orders.csv">Sample POs</a><a class="text-link" href="sample-receipts.csv">Sample receipts</a></div>
-<div id="errorBox" class="error-box" role="alert" hidden></div>
-<section id="results" hidden><div class="result-heading"><div><div class="eyebrow">REVIEW OUTPUT</div><h3 id="resultTitle">Exception review</h3><p id="resultMeta"></p></div></div><div class="metrics" id="metrics"></div><p id="emptyState" hidden>No exceptions were flagged by the configured checks. This does not prove the records are correct.</p><div class="table-wrap"><table class="finding-table"><thead><tr><th>Invoice / PO</th><th>Supplier / SKU</th><th>Finding</th><th>Evidence</th><th>Next check</th><th>Status</th></tr></thead><tbody id="findingRows"></tbody></table></div></section>
-<p class="demo-limit">Demo limitations: exact PO number + SKU matching only; no fuzzy matching, tax/freight/tolerance logic, credits, amendments, payment reconciliation, ERP integration or fraud determination. Review source documents before acting.</p>
+<div class="grain" aria-hidden="true"></div>
+<header class="nav-shell">
+  <a class="brand" href="#top" aria-label="Caseweft home"><span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3 32 11v14L18 33 4 25V11L18 3Z"/><path d="m11 14 7-4 7 4v8l-7 4-7-4z"/><path d="M18 10v16M11 14l14 8M25 14l-14 8"/></svg></span><span>CASEWEFT</span></a>
+  <nav class="main-nav" aria-label="Main navigation"><a href="#platform">Platform</a><a href="#workflow">How it works</a><a href="#demo">Live review</a><a href="#trust">Controls</a></nav>
+  <a class="nav-cta" href="#demo">Explore the engine <span>↗</span></a>
+  <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+</header>
+<main id="top">
+<section class="hero">
+  <div class="hero-kicker"><span class="pulse"></span> COMMERCIAL INTELLIGENCE / FMCG OPERATIONS</div>
+  <div class="hero-layout">
+    <div class="hero-copy">
+      <h1>Make every<br>commercial number<br><em>answerable.</em></h1>
+      <p class="hero-lede">Caseweft connects the records behind distributor sales, stock movement and trade schemes—then turns unexplained differences into a review your finance team can act on.</p>
+      <div class="hero-actions"><a class="button button-light" href="#demo">Run the sample review <span>↗</span></a><a class="quiet-link" href="#platform">See the operating model <span>↓</span></a></div>
+      <div class="hero-proof"><span>01 <b>Source-linked findings</b></span><span>02 <b>Human-controlled decisions</b></span><span>03 <b>Repeatable monthly review</b></span></div>
+    </div>
+    <aside class="hero-visual" aria-label="Illustration of a commercial reconciliation workspace">
+      <div class="visual-top"><span>CASEWEFT / SIGNAL MAP</span><span class="live-dot">ENGINE PREVIEW</span></div>
+      <div class="signal-head"><div><small>RECONCILIATION STATUS</small><strong>One view.<br><i>Three source systems.</i></strong></div><div class="signal-index"><b>03</b><small>DATA STREAMS</small></div></div>
+      <div class="signal-flow">
+        <div class="source-node"><span class="node-icon">01</span><div><b>ERP / PRIMARY</b><small>Sell-in · invoices</small></div><span class="node-state">READY</span></div>
+        <div class="flow-line"><span></span></div>
+        <div class="source-node"><span class="node-icon">02</span><div><b>DMS / SECONDARY</b><small>Distributor sales</small></div><span class="node-state">READY</span></div>
+        <div class="flow-line"><span></span></div>
+        <div class="source-node"><span class="node-icon">03</span><div><b>TRADE / CLAIMS</b><small>Scheme approvals</small></div><span class="node-state">READY</span></div>
+      </div>
+      <div class="visual-bottom"><span>IDENTITY RESOLUTION</span><span>→</span><span>VARIANCE ANALYSIS</span><span>→</span><span>EVIDENCE REVIEW</span></div>
+      <div class="visual-foot"><span>Illustrative product architecture</span><span>CASEWEFT / 001</span></div>
+    </aside>
+  </div>
+  <div class="hero-baseline"><span>BUILT FOR FINANCE, COMMERCIAL & DISTRIBUTION TEAMS</span><span>INDIA / INITIAL MARKET</span></div>
 </section>
-<section class="pricing" id="pricing"><div><div class="eyebrow">INTRODUCTORY PAID PILOT</div><h2>A defined first engagement.</h2><p>One entity. One reporting period. One agreed export set. No open-ended consulting scope.</p></div><div class="price-card"><div class="price">$300 <small>USD · fixed pilot fee</small></div><ul><li>Up to 100 invoice lines</li><li>One legal entity and one currency</li><li>Invoice and purchase-order exports; receipt export where available</li><li>Exception register, evidence schedule, resolution sequence and management handoff</li><li>Turnaround agreed in writing after the redacted file-fit check</li></ul><p class="price-note">Additional volume, multiple entities, non-standard files and integrations are out of scope and quoted separately. No work begins before the authorised business contact approves the written scope and fee.</p><a class="button primary" href="#enquiry">Request the $300 pilot ↗</a></div></section>
-<section class="method" id="method"><div class="eyebrow">ENGAGEMENT METHOD</div><h2>Scope first. Review second. Handoff third.</h2><div class="steps"><div><b>01</b><strong>Fit check</strong><p>Confirm the question, source systems, record volume and file format using a redacted sample.</p></div><div><b>02</b><strong>Written scope</strong><p>Agree deliverables, fee, timeline, data permissions and secure transfer with an authorised business contact.</p></div><div><b>03</b><strong>Review</strong><p>Run supported comparisons and inspect ambiguous findings. Separate evidence from assumptions.</p></div><div><b>04</b><strong>Handoff</strong><p>Return the exception register and summary. Your finance team decides what happens next.</p></div></div></section>
-<section class="boundaries"><div><div class="eyebrow">SCOPE & CONTROL</div><h2>Clear boundaries.</h2></div><div class="boundary-grid"><div><strong>Included</strong><ul><li>Invoice-to-PO line comparison</li><li>Receipt quantity checks where supplied</li><li>Possible duplicate and supplier mismatch flags</li><li>Evidence references and suggested next checks</li><li>CSV exception register</li></ul></div><div><strong>Not included</strong><ul><li>Payment execution or approval</li><li>ERP write-back or supplier contact</li><li>Tax, legal or audit opinions</li><li>Guarantees of savings or complete detection</li><li>Unagreed processing of sensitive records</li></ul></div></div></section>
-<section class="enquiry" id="enquiry"><div><div class="eyebrow">REQUEST A SCOPE REVIEW</div><h2>Have an exception backlog?</h2><p>Start with the business type, country, approximate line count, source systems and problem. Do not post invoices, bank details, tax identifiers, customer records or confidential data in a public GitHub issue.</p></div><div class="enquiry-card"><span class="eyebrow">SCOPE ENQUIRY</span><strong>Send a non-confidential enquiry</strong><ul><li>Business type and country</li><li>Approximate invoice-line volume and period</li><li>Available CSV exports: invoices, POs, receipts</li><li>What needs investigating</li></ul><a class="button primary" href="https://github.com/DT-09/Caseweft/issues/new?template=scope-enquiry.yml">Open scope enquiry ↗</a><small>This creates a public GitHub issue. Include no private contact details or business data. A designated authorized adult business representative must approve the engagement, handle payment and oversee any confidential-data transfer. No engagement or payment is created until scope, fee, permissions and delivery are agreed privately.</small></div></section>
-</main><footer><a class="wordmark" href="#"><span class="mark">C</span> CASEWEFT <small>AP REVIEW</small></a><span>Evidence-led invoice exception review</span><span>© 2026</span></footer>
-<script src="app.js"></script>
-</body></html>
+
+<section class="manifesto" id="platform">
+  <div class="section-tag">01 / THE OPERATING GAP</div>
+  <div class="manifesto-grid"><h2>Sales move across systems.<br><em>Truth should not.</em></h2><div class="manifesto-copy"><p>Primary sales, secondary sales, distributor inventory and trade claims rarely arrive in one clean, aligned view. Teams bridge the gaps with exports, spreadsheets and repeated checks.</p><p class="muted">Caseweft is an independent reconciliation and investigation layer. It works with agreed exports first; it does not replace your ERP or DMS.</p></div></div>
+  <div class="signal-strip"><span>SELL-IN ↔ SELL-OUT</span><span>STOCK ROLL-FORWARD</span><span>SCHEME CLAIMS ↔ APPROVALS</span><span>PERIOD & SKU ALIGNMENT</span></div>
+</section>
+
+<section class="platform">
+  <div class="section-tag">02 / THE CASEWEFT SYSTEM</div><div class="section-heading"><h2>From disconnected records<br>to a <em>resolved review.</em></h2><p>A controlled workflow for the commercial questions that spreadsheets leave open.</p></div>
+  <div class="module-grid">
+    <article class="module-card module-large"><div class="module-no">01 / INGEST</div><div class="module-symbol">↳</div><h3>One evidence layer</h3><p>Bring approved ERP, DMS, distributor and scheme exports into a consistent review structure. Preserve source names, periods and row references.</p><div class="module-meta"><span>CSV / XLSX EXPORTS</span><span>FIELD MAPPING</span></div></article>
+    <article class="module-card"><div class="module-no">02 / RECONCILE</div><div class="module-symbol">⌁</div><h3>Commercial logic</h3><p>Check stock roll-forward, primary-secondary movement, distributor/SKU keys and claimed-versus-approved scheme values.</p><div class="module-meta"><span>DETERMINISTIC CHECKS</span></div></article>
+    <article class="module-card"><div class="module-no">03 / INVESTIGATE</div><div class="module-symbol">◎</div><h3>Explain the variance</h3><p>Each finding carries the source row, comparison, confidence boundary and next evidence to request.</p><div class="module-meta"><span>TRACEABLE FINDINGS</span></div></article>
+    <article class="module-card"><div class="module-no">04 / RESOLVE</div><div class="module-symbol">↗</div><h3>Close the loop</h3><p>Record reviewer feedback, accepted explanations and resolution status. Keep proposed adjustments separate from approved decisions.</p><div class="module-meta"><span>HUMAN APPROVAL</span></div></article>
+    <article class="module-card module-large module-accent"><div class="module-no">05 / MONITOR</div><div class="module-symbol">⌘</div><h3>A repeatable monthly control</h3><p>Build a consistent review cadence around recurring distributor and trade-spend questions. Track what changed, what remains unresolved and what evidence is still missing.</p><div class="module-meta"><span>MONTHLY OPERATING RHYTHM</span><span>CONTROLLED HISTORY</span></div></article>
+  </div>
+</section>
+
+<section class="workflow" id="workflow">
+  <div class="section-tag">03 / HOW A REVIEW RUNS</div><div class="workflow-head"><h2>Evidence in.<br><em>Clarity out.</em></h2><p>Start with a small, bounded dataset. Prove the file fit and the value before connecting systems or expanding scope.</p></div>
+  <div class="workflow-steps"><div><b>01</b><strong>Map the records</strong><p>Agree the period, distributor, SKU and units of measure.</p></div><div><b>02</b><strong>Run the checks</strong><p>Apply explicit rules and preserve the source references.</p></div><div><b>03</b><strong>Review exceptions</strong><p>Separate confirmed differences from timing and mapping questions.</p></div><div><b>04</b><strong>Approve the outcome</strong><p>Your finance owner confirms the explanation and any action.</p></div></div>
+</section>
+
+<section class="demo" id="demo">
+  <div class="demo-head"><div><div class="section-tag">04 / INTERACTIVE ENGINE PREVIEW</div><h2>Run a <em>commercial review.</em></h2><p>Load the fictional dataset or a non-confidential test CSV. Processing stays in this browser; nothing is uploaded.</p></div><div class="demo-label"><span class="pulse"></span> LOCAL DEMO / NO SERVER UPLOAD</div></div>
+  <div class="demo-shell">
+    <div class="demo-toolbar"><div><span class="toolbar-mark">CW</span><b>TRADE INTELLIGENCE</b><small>WORKSPACE PREVIEW</small></div><span class="demo-period">PERIOD / SAMPLE DATA</span></div>
+    <div class="demo-body">
+      <div class="demo-controls"><div class="upload-control"><label for="tradeFile">SOURCE FILE <span>CSV ONLY</span></label><input id="tradeFile" type="file" accept=".csv,text/csv"><small id="fileState">No file selected</small></div><div class="demo-buttons"><button class="button button-light" id="loadSample" type="button">Load sample dataset</button><button class="button button-outline" id="runReview" type="button">Run reconciliation ↗</button></div></div>
+      <div id="demoError" class="demo-error" role="alert" hidden></div>
+      <div id="demoResults" hidden>
+        <div class="result-top"><div><span class="section-tag">REVIEW OUTPUT</span><h3>Variance register</h3><small id="resultMeta">—</small></div><button class="button button-outline" id="downloadReport" type="button">Export findings CSV ↓</button></div>
+        <div class="kpi-grid" id="kpis"></div>
+        <div class="chart-panel"><div class="chart-title"><b>REVIEW SIGNALS</b><small>FINDINGS BY CATEGORY</small></div><div id="signalBars" class="signal-bars"></div></div>
+        <div class="table-scroll"><table><thead><tr><th>PERIOD / ROW</th><th>DISTRIBUTOR · SKU</th><th>FINDING</th><th>EVIDENCE</th><th>NEXT CHECK</th></tr></thead><tbody id="findingBody"></tbody></table></div>
+        <div class="limitations" id="limitations"></div>
+      </div>
+      <div class="demo-empty" id="demoEmpty"><div class="empty-orbit"><span>01</span><span>02</span><span>03</span></div><b>Your review starts with the records.</b><p>Load the sample dataset to see stock, sales and scheme checks in action.</p></div>
+    </div>
+  </div>
+  <p class="demo-note">Fictional data. A flagged variance is not proof of loss, misconduct or fraud. Validate periods, units, returns, approvals and source records before acting.</p>
+</section>
+
+<section class="trust" id="trust">
+  <div class="section-tag">05 / CONTROL BY DESIGN</div><div class="trust-layout"><div><h2>Automation with<br><em>accountability.</em></h2><p>Financial operations need an evidence trail, not an unreviewable answer from a model.</p></div><div class="trust-list"><div><span>01</span><div><b>Source-linked evidence</b><p>Findings point back to the supplied period, row and fields used in the comparison.</p></div></div><div><span>02</span><div><b>Human decision rights</b><p>Caseweft can surface and organise exceptions. It does not approve settlements or post ledger adjustments.</p></div></div><div><span>03</span><div><b>Feedback with review</b><p>Reviewer explanations can improve future checks only after validation and approval.</p></div></div><div><span>04</span><div><b>Data minimisation</b><p>The public demo is local-only. Real customer files require an agreed secure workspace and retention policy.</p></div></div></div></div>
+</section>
+
+<section class="pilot">
+  <div class="pilot-panel"><div class="section-tag">06 / EARLY ACCESS</div><h2>Start with one<br><em>measurable review.</em></h2><p>Caseweft is opening a limited number of design-partner reviews for FMCG teams. Begin with a redacted file-fit check and a clearly bounded business question.</p><div class="pilot-points"><span>ONE REPORTING PERIOD</span><span>AGREED SOURCE EXPORTS</span><span>WRITTEN SCOPE & FEE</span></div><a class="button button-light" href="https://github.com/DT-09/Caseweft/issues/new?template=scope-enquiry.yml" target="_blank" rel="noopener">Request a private pilot scope ↗</a><small class="pilot-caveat">The linked enquiry is a public GitHub form. Share no confidential data, personal contact details or business records there. A private channel and authorised adult business representative must be arranged before any engagement or payment.</small></div>
+</section>
+</main>
+<footer><a class="brand" href="#top"><span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3 32 11v14L18 33 4 25V11L18 3Z"/><path d="m11 14 7-4 7 4v8l-7 4-7-4z"/><path d="M18 10v16M11 14l14 8M25 14l-14 8"/></svg></span><span>CASEWEFT</span></a><span>Commercial intelligence for FMCG operations.</span><span>© 2026 CASEWEFT</span></footer>
+<script src="trade-engine.js"></script><script src="app.js"></script>
+</body>
+</html>
