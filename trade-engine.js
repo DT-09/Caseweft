@@ -1,9 +1,8 @@
-/* Caseweft Trade Intelligence — deterministic, evidence-first reconciliation.
-   This engine never writes to source systems and never labels a variance as fraud. */
+/* Caseweft Trade Intelligence — deterministic, evidence-first reconciliation. */
 (function (root) {
   'use strict';
   const REQUIRED = ['period','distributor','sku','opening_stock','primary_sales','secondary_sales','closing_stock','scheme_claimed','scheme_approved'];
-  const norm = v => String(v ?? '').trim().toLowerCase().replace(/\\s+/g, ' ');
+  const norm = v => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
   const number = v => {
     if (v === null || v === undefined || String(v).trim() === '') return null;
     const n = Number(String(v).replace(/,/g, '').trim());
@@ -16,11 +15,11 @@
       if(quoted){ if(c==='"' && input[i+1]==='"'){cell+='"';i++;} else if(c==='"') quoted=false; else cell+=c; }
       else if(c==='"') quoted=true;
       else if(c===','){row.push(cell);cell='';}
-      else if(c==='\\n'){row.push(cell.replace(/\\r$/,''));if(row.some(v=>v.trim()))rows.push(row);row=[];cell='';}
+      else if(c==='\n'){row.push(cell.replace(/\r$/,''));if(row.some(v=>v.trim()))rows.push(row);row=[];cell='';}
       else cell+=c;
     }
     if(quoted) throw new Error('CSV has an unclosed quoted field.');
-    row.push(cell.replace(/\\r$/,'')); if(row.some(v=>v.trim())) rows.push(row);
+    row.push(cell.replace(/\r$/,'')); if(row.some(v=>v.trim())) rows.push(row);
     if(rows.length<2) throw new Error('CSV needs a header and at least one data row.');
     const headers=rows.shift().map(v=>norm(v).replace(/[ -]+/g,'_'));
     if(headers.some(v=>!v) || new Set(headers).size!==headers.length) throw new Error('CSV headers must be non-empty and unique.');
@@ -41,10 +40,9 @@
     const missing=REQUIRED.filter(k=>!(k in records[0]));
     if(missing.length) throw new Error('Missing required columns: '+missing.join(', '));
     const seen=new Set(), findings=[];
-    let totals={rows:records.length,stockVariance:0,schemeVariance:0,primary:0,secondary:0,claimed:0,approved:0};
+    const totals={rows:records.length,stockVariance:0,schemeVariance:0,primary:0,secondary:0,claimed:0,approved:0};
     for(const r of records){
-      const id=[norm(r.period),norm(r.distributor),norm(r.sku)].join('|');
-      const issues=[];
+      const id=[norm(r.period),norm(r.distributor),norm(r.sku)].join('|'), issues=[];
       const vals=['opening_stock','primary_sales','secondary_sales','closing_stock','scheme_claimed','scheme_approved'].map(k=>number(r[k]));
       const [opening,primary,secondary,closing,claimed,approved]=vals;
       if(!norm(r.period)||!norm(r.distributor)||!norm(r.sku)||vals.some(v=>v===null)) issues.push({code:'INCOMPLETE_RECORD',label:'Incomplete source record',evidence:'A required identifier or numeric field is blank or unreadable.'});
