@@ -1,46 +1,52 @@
 # Caseweft
 
-Caseweft is a service-led accounts-payable exception review offer, supported by a browser-local CSV workbench.
+**Caseweft is an evidence-first commercial reconciliation product for FMCG finance and distribution teams.**
 
-## Commercial offer
+The initial product hypothesis is a cross-system review layer for distributor/SKU/period data: primary sales, secondary sales, distributor stock movement and trade-scheme claims. It starts with agreed exports before integrations are justified.
 
-**Introductory paid pilot: $300 USD**
-- Up to 100 invoice lines
-- One legal entity and one currency
-- Invoice and purchase-order exports; receipt export where available
-- Deliverables: exception register, evidence schedule, resolution brief and management summary
-- Turnaround agreed in writing after a redacted file-fit check
+## Current release
 
-The $300 amount is a proposed test price, not validated market pricing or evidence of a paying customer. Additional volume, multiple entities, non-standard files and integrations require a separate written scope. No customer results, savings, testimonials or recurring contracts are claimed.
+The public site includes a browser-local review engine and a fictional FMCG dataset. It demonstrates deterministic checks for:
 
-## Public site
+1. Stock roll-forward: opening stock + primary sales − secondary sales = closing stock.
+2. Claimed versus approved trade-scheme value.
+3. Primary/secondary directional mismatch.
+4. Repeated distributor, SKU and period keys.
 
-The root page is the Caseweft commercial site. `sample-report.html` is a fictional example of the client handoff format. All names and values in the sample are illustrative.
+The engine preserves source row references and returns evidence text and recommended next checks. It does not upload selected files, persist customer records, write to ERP/DMS systems, approve payments, or determine fraud. A variance is a review signal, not a financial conclusion.
 
-## Workbench
+The design-partner enquiry form posts business contact details to a first-party Pages Function and stores them in Cloudflare D1. It applies field validation, consent, a honeypot and a basic hashed-IP rate limit. Enquiries are visible through an unlinked, noindex operator console. The operator API is locked until an authorised operator secret is configured in Cloudflare Pages settings. The token is entered in memory only and is not persisted in the browser.
 
-`app.js` runs a browser-local CSV reconciliation workflow. It compares invoice lines with PO lines and optional receipt records, flags supported discrepancies, records suggested next checks and exports an exception register.
+## Product boundaries
 
-The demo does not upload or retain selected files. It is a review aid—not an accounting system, audit tool, ERP integration or payment workflow.
+This repository is not yet a production multi-tenant SaaS platform. Customer identity and tenant isolation, customer workspaces, persistent customer file storage, background processing, generative AI agent, model feedback pipeline, subscription entitlements, PayPal checkout and webhook verification are not implemented in this release. Do not represent these capabilities as available.
 
-## Engagement boundaries
+The operator console is a small lead-review tool, not a full internal control plane. It does not yet manage customer accounts, jobs, billing, agent policies or file retention.
 
-A real engagement requires an authorised adult business representative to agree scope, fee, timeline, data permissions, confidentiality and secure transfer before any client records are accepted. Do not post invoices, supplier names, bank details, tax identifiers, customer records or confidential data in the public demo or GitHub issues. Begin with a redacted sample.
+A real engagement requires an authorised adult business representative to agree the scope, fee, timeline, confidentiality, data permissions and secure transfer. Payment accounts and contracts must be handled by an eligible adult account holder. Start with redacted exports. Do not upload confidential customer data to the public demo or post it in GitHub issues.
 
-- No payment execution or approval.
-- No vendor communication or ERP write-back.
-- No tax, legal or audit opinion.
-- No guarantee that every error, duplicate or fraud indicator will be detected.
-- Human finance reviewers retain all accounting and payment decisions.
+## Architecture direction
 
-## Deployment
+- Web and API: Cloudflare Pages and Pages Functions.
+- Relational metadata: Cloudflare D1 for enquiry intake and operator audit events.
+- Source files and deliverables: private Cloudflare R2 bucket with short-lived access, retention and deletion controls, once the customer workspace is implemented.
+- Reconciliation: deterministic JavaScript domain engine; source-linked evidence remains the system of record.
+- Agent layer: model-assisted investigation over verified findings, with tool allowlists, structured outputs, citations to source rows, human approval and a complete audit trail.
+- Billing: PayPal subscriptions only after server-side webhook verification, adult account ownership and tested entitlement enforcement.
+- Operator access: separately authenticated, least-privilege control plane. No public admin routes or secrets in source control.
 
-Cloudflare Pages project: `aptivault-review`
-- Framework preset: None
-- Build command: blank
-- Build output directory: repository root
-- Production branch: `main`
+## Launch status
+
+The launch/caseweft-commercial-intelligence branch contains the redesigned public experience, the first FMCG reconciliation engine, D1-backed private enquiry intake and a token-gated operator lead-review page. It is a product preview, not a production billing or customer-data platform. Production release requires end-to-end security and live endpoint tests, operator-secret setup, customer identity and tenant isolation, file-handling controls, PayPal configuration, and buyer/file-fit validation.
 
 ## Validation
 
-GitHub Actions checks JavaScript syntax, required UI wiring, sample files and static demo constraints. These checks do not validate accounting correctness against client systems or establish commercial demand.
+Run:
+
+    node --check app.js
+    node --check trade-engine.js
+    node --check functions/api/lead.js
+    node --check functions/api/operator/leads.js
+    node --check functions/api/operator/leads/[id].js
+    node --check operator.js
+    node scripts/validate.mjs
