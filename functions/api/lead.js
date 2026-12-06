@@ -28,6 +28,9 @@ export async function onRequestPost({ request, env }) {
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip + ':' + (env.RATE_LIMIT_SALT || 'caseweft')));
     const bucket = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, '0')).join('');
     const now = Math.floor(Date.now() / 1000);
+    await env.CASEWEFT_DB.prepare('DELETE FROM lead_rate_limits WHERE window_start < ?').bind(now - 3600).run();
+    const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+    await env.CASEWEFT_DB.prepare('DELETE FROM lead_enquiries WHERE created_at < ?').bind(cutoff).run();
     await env.CASEWEFT_DB.prepare(`INSERT INTO lead_rate_limits (bucket_key, window_start, request_count)
       VALUES (?, ?, 1)
       ON CONFLICT(bucket_key) DO UPDATE SET
