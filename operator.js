@@ -33,12 +33,28 @@
     try{const data=await api('/api/operator/leads');render(data.leads||[]);$('leadsCard').hidden=false;status((data.leads||[]).length+' enquiry record(s) loaded.');}
     catch(error){status(error.message);if(error.message==='Not authorised.'){$('leadsCard').hidden=true;token='';}}
   }
+
+  async function refreshOperations(){
+    status('Loading private customer operations…');
+    try{
+      const data=await api('/api/operator/workspaces');
+      $('operationsCard').hidden=false;
+      $('accountRows').innerHTML=(data.accounts||[]).map(a=>'<tr><td>'+esc(new Date(a.created_at).toLocaleString())+'</td><td><b>'+esc(a.company)+'</b><small>'+esc(a.email)+'</small></td><td>'+esc(a.plan)+'</td><td>'+((Number(a.trial_used)===1)?'USED':'AVAILABLE')+'</td><td>'+esc(a.subscription_status)+'</td><td>'+(a.plan==='suspended'?'SUSPENDED':'<button class="button button-outline" data-suspend="'+esc(a.id)+'" type="button">Suspend</button>')+' <button class="button button-outline" data-account-delete="'+esc(a.id)+'" type="button">Delete</button></td></tr>').join('')||'<tr><td colspan="6">No customer accounts.</td></tr>';
+      $('jobRows').innerHTML=(data.jobs||[]).map(j=>'<tr><td>'+esc(new Date(j.created_at).toLocaleString())+'</td><td>'+esc(j.company)+'</td><td>'+esc(j.job_type)+'<small>'+esc(j.status)+'</small></td><td>'+esc(j.result?.report?.totals?.rows??'—')+'</td><td>'+esc(j.result?.report?.totals?.findings??'—')+'</td></tr>').join('')||'<tr><td colspan="5">No agent jobs.</td></tr>';
+      $('feedbackRows').innerHTML=(data.feedback||[]).map(f=>'<tr><td>'+esc(new Date(f.created_at).toLocaleString())+'</td><td>'+esc(f.company)+'</td><td>'+esc(f.rating)+'/5</td><td>'+((f.accepted===1)?'YES':'NO')+'</td><td>'+esc(f.correction)+'</td></tr>').join('')||'<tr><td colspan="5">No feedback.</td></tr>';
+      $('accountRows').querySelectorAll('[data-suspend]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('Suspend this workspace and block agent access?'))return;try{await api('/api/operator/workspaces/'+encodeURIComponent(btn.dataset.suspend),{method:'PATCH',body:JSON.stringify({action:'suspend'})});status('Workspace suspended.');await refreshOperations();}catch(e){status(e.message);}}));
+      $('accountRows').querySelectorAll('[data-account-delete]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('Permanently delete this workspace, sessions, jobs and feedback?'))return;try{await api('/api/operator/workspaces/'+encodeURIComponent(btn.dataset.accountDelete),{method:'DELETE'});status('Workspace deleted.');await refreshOperations();}catch(e){status(e.message);}}));
+      status('Private operations loaded.');
+    }catch(error){status(error.message);if(error.message==='Not authorised.'){$('operationsCard').hidden=true;token='';}}
+  }
   $('connect').addEventListener('click',async()=>{
     token=$('operatorToken').value.trim();
     if(!token){status('Enter the operator token.');return;}
     await refresh();
+    await refreshOperations();
   });
   $('refresh').addEventListener('click',refresh);
-  $('disconnect').addEventListener('click',()=>{token='';$('operatorToken').value='';$('leadsCard').hidden=true;status('Console locked. Token cleared from memory.');});
+  $('refreshOperations').addEventListener('click',refreshOperations);
+  $('disconnect').addEventListener('click',()=>{token='';$('operatorToken').value='';$('leadsCard').hidden=true;$('operationsCard').hidden=true;status('Console locked. Token cleared from memory.');});
   $('operatorToken').addEventListener('keydown',e=>{if(e.key==='Enter')$('connect').click();});
 })();
