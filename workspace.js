@@ -41,7 +41,22 @@
    document.head.appendChild(script);
   }catch{$('billingStatus').textContent='Billing configuration is not available.';}
  }
- function renderAccount(data){account=data.account;$('authPanel').classList.add('ws-hidden');$('workspacePanel').classList.remove('ws-hidden');$('accountBadge').textContent='SIGNED IN / '+account.plan.toUpperCase();$('companyName').textContent=account.company;$('accountEmail').textContent=account.email;$('planLabel').textContent=(account.plan||'trial').toUpperCase()+' · '+(account.subscription_status||'trial').toUpperCase();$('trialLabel').textContent=account.subscription_status==='active'?'Subscription active. Monthly usage limits apply.':(Number(account.trial_used)===0?'One free task remains.':'Your free task has been used. Paid access must be activated to run another task.');renderHistory(data.jobs||[]);configureBilling();}
+ async function loadSystemHealth(){
+  try{
+   const data=await api('/api/system/health');
+   const items=[
+    ['API',data.components.api.status],
+    ['D1 DATABASE',data.components.database.status],
+    ['AGENT ENGINE',data.components.agent.status],
+    ['AI COMMENTARY',data.components.aiCommentary.status],
+    ['PAYPAL',data.components.billing.status]
+   ];
+   $('systemHealthGrid').innerHTML=items.map(([name,value])=>'<div class="ws-kpi"><small>'+esc(name)+'</small><strong style="font-size:14px">'+esc(value.replaceAll('_',' '))+'</strong></div>').join('');
+   $('systemHealthStatus').textContent='Environment check completed. Status reflects configuration and connectivity, not a full external integration test.';
+   $('systemHealthMeta').textContent=data.region+' · '+data.components.agent.engine+' · checked '+new Date(data.checkedAt).toLocaleString();
+  }catch(error){$('systemHealthStatus').textContent='Environment health unavailable: '+error.message;}
+ }
+ function renderAccount(data){account=data.account;$('authPanel').classList.add('ws-hidden');$('workspacePanel').classList.remove('ws-hidden');$('accountBadge').textContent='SIGNED IN / '+account.plan.toUpperCase();$('companyName').textContent=account.company;$('accountEmail').textContent=account.email;$('planLabel').textContent=(account.plan||'trial').toUpperCase()+' · '+(account.subscription_status||'trial').toUpperCase();$('trialLabel').textContent=account.subscription_status==='active'?'Subscription active. Monthly usage limits apply.':(Number(account.trial_used)===0?'One free task remains.':'Your free task has been used. Paid access must be activated to run another task.');renderHistory(data.jobs||[]);configureBilling();loadSystemHealth();}
  async function refresh(){try{const data=await api('/api/auth/me');renderAccount(data);}catch{$('authPanel').classList.remove('ws-hidden');$('workspacePanel').classList.add('ws-hidden');$('accountBadge').textContent='NOT SIGNED IN';}}
  $('tabLogin').addEventListener('click',()=>showAuth('login'));$('tabRegister').addEventListener('click',()=>showAuth('register'));
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget);status('authStatus','Signing in…');try{await api('/api/auth/login',{method:'POST',body:JSON.stringify({email:f.get('email'),password:f.get('password')})});await refresh();}catch(err){status('authStatus',err.message);}});
