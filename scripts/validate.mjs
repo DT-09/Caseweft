@@ -7,7 +7,7 @@ const html=read('index.html'),js=read('app.js'),css=read('styles.css'),engine=gl
 const workspace=read('app.html'),workspaceJs=read('workspace.js'),operatorHtml=read('operator.html'),operatorJs=read('operator.js');
 const privacy=read('privacy.html'),wrangler=read('wrangler.toml');
 const apiFiles=[
- 'functions/lib/auth.js','functions/api/auth/register.js','functions/api/auth/login.js','functions/api/auth/me.js','functions/api/auth/logout.js',
+ 'functions/lib/auth.js','functions/api/system/health.js','functions/api/auth/register.js','functions/api/auth/login.js','functions/api/auth/me.js','functions/api/auth/logout.js',
  'functions/api/agent/run.js','functions/api/agent/jobs/[id].js','functions/api/agent/jobs/[id]/feedback.js',
  'functions/api/billing/config.js','functions/api/billing/confirm.js','functions/api/billing/webhook.js',
  'functions/api/operator/leads.js','functions/api/operator/leads/[id].js','functions/api/operator/workspaces.js','functions/api/operator/workspaces/[id].js'
@@ -23,6 +23,7 @@ assert.ok(html.includes('href="privacy.html"'));
 assert.ok(engine&&typeof engine.parseCSV==='function'&&typeof engine.analyse==='function');
 assert.ok(js.includes("fetch('/api/lead'"));
 assert.ok(!/fetch\s*\(\s*(?:file|input|formData|upload)/i.test(js),'Public demo must not upload selected files.');
+assert.ok(workspace.includes('id="systemHealthGrid"')&&workspaceJs.includes('/api/system/health'));
 assert.ok(workspace.includes('noindex,nofollow')&&workspace.includes('id="csvFile"')&&workspace.includes('id="paypalStarter"')&&workspace.includes('id="downloadReviewPack"'));
 assert.ok(workspaceJs.includes('/api/auth/login')&&workspaceJs.includes('/api/auth/register')&&workspaceJs.includes('/api/agent/run'));
 assert.ok(workspaceJs.includes('/api/agent/jobs/')&&workspaceJs.includes('downloadReviewPack')&&workspaceJs.includes('/api/billing/config')&&workspaceJs.includes('/api/billing/confirm'));
