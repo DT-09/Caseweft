@@ -1,0 +1,12 @@
+name = "aptivault-review"
+compatibility_date = "2026-12-06"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "CASEWEFT_DB"
+database_name = "caseweft-core"
+database_id = "a4c936de-9c8a-49fa-a210-d7718a07655a"
+migrations_dir = "migrations"
+
+[ai]
+binding = "AI"
