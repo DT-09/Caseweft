@@ -50,4 +50,17 @@ assert.ok(report.findings.every(f=>f.row!==undefined&&f.nextAction));
 const csv='period,distributor,sku,opening_stock,primary_sales,secondary_sales,closing_stock,scheme_claimed,scheme_approved\n2026-10,A,X,10,8,12,5,120,100';
 assert.equal(engine.parseCSV(csv).length,1);
 assert.ok(css.includes('.demo-shell')&&css.includes('.module-grid')&&css.includes('.lead-form'));
-console.log('Caseweft public demo, workspace, agent, authentication, billing, operator controls and reconciliation tests passed.');
+
+const sharedEngine=await import('../functions/lib/trade-engine.js');
+const sharedRows=sharedEngine.parseTradeCsv(csv);
+const sharedReport=sharedEngine.analyseTradeRows(sharedRows);
+assert.equal(sharedReport.engine.name,'Caseweft Trade Engine');
+assert.equal(sharedReport.totals.rows,1);
+assert.ok(sharedReport.checksRun.length>=7);
+assert.ok(sharedReport.findings.every(f=>f.row!==undefined&&f.nextAction));
+const agentRoute=read('functions/api/agent/run.js');
+assert.ok(agentRoute.includes("from '../../lib/trade-engine.js'"),'Agent API must use the shared deterministic engine.');
+assert.ok(!agentRoute.includes('function analyse('),'Agent API must not maintain a second divergent rules engine.');
+assert.ok(agentRoute.includes('human_review')&&agentRoute.includes('execution'),'Agent must expose its execution trace and human approval boundary.');
+
+console.log('Caseweft public demo, workspace, shared engine, agent execution trace, authentication, billing and operator controls tests passed.');
