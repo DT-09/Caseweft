@@ -38,7 +38,13 @@ export async function onRequestPost({request,env}){
  const body=await request.json().catch(()=>({})),csv=String(body.csv||'');
  if(csv.length>500000)return json({error:'CSV exceeds the 500 KB trial limit. Use a smaller, redacted sample.'},413);
  if(!csv.trim())return json({error:'Choose a CSV file first.'},400);
+ if(account.plan==='suspended'||account.subscription_status==='suspended')return json({error:'This workspace is suspended. Contact the authorised Caseweft operator.'},403);
  const paid=account.subscription_status==='active'&&['starter','growth','scale'].includes(account.plan);
+ const d=new Date(),monthStart=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)).toISOString();
+ const usage=await env.CASEWEFT_DB.prepare('SELECT COUNT(*) AS count FROM agent_jobs WHERE account_id=? AND created_at>=?').bind(account.id,monthStart).first();
+ const caps={starter:10,growth:50,scale:200};
+ if(paid&&(usage?.count||0)>=caps[account.plan])return json({error:'This workspace has reached its monthly task allowance. Contact Caseweft to review capacity.'},429);
+ await env.CASEWEFT_DB.prepare('DELETE FROM agent_jobs WHERE account_id=? AND created_at<?').bind(account.id,new Date(Date.now()-90*86400000).toISOString()).run();
  if(!paid&&Number(account.trial_used)===1)return json({error:'Your one-task trial has been used. Choose a paid plan to continue.'},402);
  let rows,report;
  try{rows=csvRows(csv);if(rows.length>3000)return json({error:'This workspace preview supports up to 3,000 rows per task.'},413);report=analyse(rows);}catch(e){return json({error:e.message||'Could not analyse this CSV.'},400);}
