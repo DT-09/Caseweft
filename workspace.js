@@ -11,7 +11,7 @@
  async function configureBilling(){
   try{
    const config=await api('/api/billing/config');
-   if(!config.enabled){$('billingStatus').textContent='Checkout awaits the authorised merchant account, approved PayPal plans and webhook setup.';return;}
+   if(!config.enabled){$('billingStatus').textContent=config.reason||'Checkout is not activated.';return;}
    $('billingStatus').textContent='Choose a monthly plan. PayPal confirms payment; workspace access follows server-side verification.';
    const renderButtons=()=>{
     if(!window.paypal)return;
