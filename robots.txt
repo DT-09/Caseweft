@@ -1,3 +1,8 @@
 User-agent: *
+Allow: /
 Disallow: /operator.html
 Disallow: /api/operator/
+Disallow: /app.html
+Disallow: /api/
+
+Sitemap: https://aptivault-review.pages.dev/sitemap.xml
