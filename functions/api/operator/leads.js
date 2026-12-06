@@ -18,6 +18,8 @@ function authorized(request, env) {
 export async function onRequestGet({ request, env }) {
   if (!authorized(request, env)) return json({ error: 'Not authorised.' }, 401);
   if (!env.CASEWEFT_DB) return json({ error: 'Operator data store unavailable.' }, 503);
+  const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+  await env.CASEWEFT_DB.prepare('DELETE FROM lead_enquiries WHERE created_at < ?').bind(cutoff).run();
   const result = await env.CASEWEFT_DB.prepare(
     'SELECT id, company, work_email, role, region, monthly_volume, problem, status, created_at, updated_at FROM lead_enquiries ORDER BY created_at DESC LIMIT 100'
   ).all();
