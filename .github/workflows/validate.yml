@@ -1,7 +1,7 @@
 name: Validate Caseweft
 on:
   push:
-    branches: [main]
+    branches: [main, "launch/caseweft-commercial-intelligence"]
   pull_request:
     branches: [main]
 jobs:
@@ -13,6 +13,8 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check app.js
-      - name: Validate static app wiring and sample files
+        run: |
+          node --check app.js
+          node --check trade-engine.js
+      - name: Validate reconciliation engine and public demo
         run: node scripts/validate.mjs
