@@ -1,4 +1,4 @@
-import {json,currentAccount,audit} from '../../../lib/auth.js';
+import {json,currentAccount,audit} from '../../../../lib/auth.js';
 export async function onRequestPost({request,env,params}){
  const account=await currentAccount(request,env);if(!account)return json({error:'Authentication required.'},401);
  const body=await request.json().catch(()=>({})),rating=Number(body.rating),correction=String(body.correction||'').trim().slice(0,2000),accepted=body.accepted===true?1:0;
