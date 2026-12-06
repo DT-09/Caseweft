@@ -48,4 +48,23 @@
   const toggle=$('menuToggle'),nav=document.querySelector('.main-nav');
   toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close navigation':'Open navigation');});
   nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');}));
+
+  const leadForm=$('leadForm');
+  leadForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const button=$('leadSubmit'), status=$('leadStatus'), form=new FormData(leadForm);
+    button.disabled=true;button.textContent='Sending…';status.textContent='Submitting your enquiry securely.';
+    const payload={
+      company:form.get('company'),workEmail:form.get('workEmail'),role:form.get('role'),
+      region:form.get('region'),monthlyVolume:form.get('monthlyVolume'),problem:form.get('problem'),
+      website:form.get('website'),consent:form.get('consent')==='on'
+    };
+    try{
+      const response=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||'Enquiry could not be submitted.');
+      leadForm.reset();status.textContent='Enquiry received. Reference: '+result.reference+'. We will review it.';
+      button.textContent='Enquiry received';
+    }catch(error){status.textContent=error.message||'Submission failed. Please try again later.';button.disabled=false;button.textContent='Request a fit review ↗';}
+  });
 })();
