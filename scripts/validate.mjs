@@ -25,6 +25,19 @@ for(const id of ['arFile','arFileName','arSample','arRun','arStatus','arResults'
 }
 assert.ok(ar.includes('ar-workspace.js'),'AR recovery page must load its workspace controller.');
 assert.ok(ar.includes('href="/app.html"'),'AR recovery page must link to the customer workspace.');
+assert.ok(ar.includes('id="arReconciliation"')&&ar.includes('id="arIntelligence"'),'AR workspace must expose invoice reconciliation and AI commentary.');
+assert.ok(arJs.includes('r.reconciliation')&&arJs.includes('data.intelligence?.summary'),'AR workspace must render reconciliation and AI commentary.');
+const arEngine=await import('../functions/lib/ar-recovery-engine.js');
+assert.ok(typeof arEngine.analyseArRows==='function'&&typeof arEngine.parseArCsv==='function');
+const arSample='customer,deduction_id,deduction_date,invoice_number,reason_code,deduction_amount,currency,invoice_amount,paid_amount\\nRetailer A,D1,2026-11-01,INV-1,shortage,20,INR,100,80';
+const arRows=arEngine.parseArCsv(arSample);
+const arReport=arEngine.analyseArRows(arRows);
+assert.equal(arReport.engine.version,'1.1.0');
+assert.equal(arReport.reconciliation[0].status,'balanced_to_supplied_values');
+assert.ok(arReport.checksRun.length>=9);
+const arRoute=read('functions/api/ar/recover.js');
+assert.ok(arRoute.includes('env.AI.run')&&arRoute.includes('Caseweft AR Investigation Commentary'));
+assert.ok(arRoute.includes('report.reconciliation')&&arRoute.includes('human_review'));
 assert.ok(html.includes('href="privacy.html"'));
 assert.ok(engine&&typeof engine.parseCSV==='function'&&typeof engine.analyse==='function');
 assert.ok(js.includes("fetch('/api/lead'"));
