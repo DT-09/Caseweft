@@ -2,7 +2,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const state = { rows: [], findings: [], report: null };
-  const sample = [
+  if ($('loadSample')) {\n  const sample = [
     {period:'2026-10',distributor:'Deccan Foods Distribution',sku:'OAT-500',opening_stock:'240',primary_sales:'120',secondary_sales:'280',closing_stock:'70',scheme_claimed:'18500',scheme_approved:'16000'},
     {period:'2026-10',distributor:'Deccan Foods Distribution',sku:'NUT-250',opening_stock:'110',primary_sales:'90',secondary_sales:'125',closing_stock:'60',scheme_claimed:'9200',scheme_approved:'9200'},
     {period:'2026-10',distributor:'Coastal Consumer Supply',sku:'OAT-500',opening_stock:'180',primary_sales:'100',secondary_sales:'145',closing_stock:'150',scheme_claimed:'12000',scheme_approved:'10000'},
@@ -45,7 +45,7 @@
     const csv=rows.map(row=>row.map(v=>{const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',')).join('\r\n');
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='caseweft-variance-register.csv';a.click();URL.revokeObjectURL(url);
   });
-  const toggle=$('menuToggle'),nav=document.querySelector('.main-nav');
+  }\n  const toggle=$('menuToggle'),nav=document.querySelector('.main-nav');
   toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close navigation':'Open navigation');});
   nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');}));
 
