@@ -1,54 +1,63 @@
 # Caseweft
 
-**Evidence-first commercial reconciliation for FMCG finance and distribution teams.**
+**AI-assisted accounts receivable deduction investigation, recovery preparation and revenue protection.**
 
-Caseweft is an early-stage product for reconciling primary sales, secondary sales, distributor stock movement and trade-scheme claims. The first release works from customer-approved CSV exports. It does not replace an ERP or DMS.
+Caseweft is a controlled AR operations workspace for businesses that sell through retailers and distributors. Its first workflow turns deduction-register exports into traceable case records, deterministic review signals and reason-specific evidence checklists.
 
-## Current production scope
+## What the first AR release does
 
-- Public commercial website with a local-only fictional-data demo, design-partner enquiry intake, privacy notice and crawl metadata.
-- Deterministic review checks for stock roll-forward, claimed-versus-approved scheme value, primary/secondary sales direction, duplicate distributor/SKU/period keys, negative values and missing numeric fields.
-- Invitation-only customer workspace with password-based accounts, hashed passwords, short-lived server sessions, one-task trial entitlement and customer-scoped job history.
-- Server-side reconciliation endpoint with a bounded CSV payload and row limit. The raw CSV is processed in memory and is not stored as a source file.
-- Optional Workers AI commentary over deterministic findings. The model is not the accounting source of truth and cannot approve settlements or write to ERP/DMS.
-- Customer feedback capture, private operator review of accounts/jobs/feedback, account suspension and deletion controls.
-- PayPal subscription integration plumbing: client configuration, server-side subscription verification and signed webhook verification. Checkout remains disabled until the merchant has approved subscription plans and configures the required PayPal credentials/webhook.
+- Accepts customer-approved CSV deduction registers (maximum 500 KB / 3,000 rows).
+- Validates case identity, deduction IDs, invoice references, amounts and currency codes.
+- Flags repeated deduction IDs, incomplete case identity, invalid amounts/currencies, missing reason codes and invoice/payment/deduction arithmetic inconsistencies.
+- Classifies common deduction reasons: shortage, damage, pricing, promotion and compliance.
+- Creates a case register with source-row references, priority signals and evidence checklists.
+- Exports the case register as CSV.
+- Stores derived results in the authenticated customer's existing private workspace history.
 
-## Important product boundaries
+The AR engine is deterministic. Optional AI commentary is not used to determine entitlement, calculate recoveries or approve financial actions.
 
-This is a controlled pilot release, not a fully mature enterprise SaaS platform.
+## What it does not yet do
 
-- The customer workspace currently accepts CSV only (up to 500 KB and 3,000 rows per task).
-- XLSX, PDF, OCR, ERP/DMS connectors, automated scheduled jobs, and background queues are not implemented.
-- Original customer files are not retained. Derived review results are stored in D1 and are intended to be retained for up to 90 days. Cleanup is request-triggered, not a guaranteed scheduled deletion.
-- The feedback mechanism stores customer corrections for operator review. It does not automatically retrain the model or silently alter reconciliation rules.
-- The operator console is a token-protected internal route, not a substitute for a full enterprise identity and access-management system.
-- R2 provisioning could not be completed because R2 is not enabled on the Cloudflare account. The current task workflow does not require persistent source-file storage.
-- PayPal recurring subscriptions in INR are not supported. PayPal documents its Subscriptions API as available only to select partners. Indian merchants must verify eligibility and can only use supported cross-border currency flows. Do not activate checkout until the adult merchant account holder confirms eligibility and plan setup.
+This is an early controlled pilot, not a production-grade autonomous recovery service. It does **not** yet:
 
-A finding is a review signal, not proof of loss, misconduct or fraud. Timing, returns, units of measure, approvals, credit notes and source-system mappings require human verification.
+- Connect directly to retailer portals, ERP, accounting, EDI, WMS or TMS systems.
+- Parse PDF/email evidence, perform OCR or ingest XLSX workbooks.
+- Verify contractual entitlement or determine that a deduction is invalid.
+- Automatically assemble original evidence files into a complete dispute dossier.
+- Submit disputes, send retailer emails, execute follow-ups or verify cash recovery.
+- Run scheduled background monitoring or guarantee recovery outcomes.
 
-## Security and operating model
+The evidence checklist is a request list, not proof that evidence exists. A finding is a review signal, not proof of loss, misconduct or retailer error. Human finance approval is required before any dispute or accounting action.
 
-- Customer records are scoped by authenticated account ID in D1 queries.
-- Passwords are PBKDF2-hashed; session tokens are stored as SHA-256 hashes and delivered through Secure, HttpOnly, SameSite cookies.
-- Public demo files stay in the browser. Workspace CSV files are sent to a Pages Function over HTTPS and processed in memory.
-- Operator APIs require a separate server-side secret. The operator page is unlinked and marked noindex.
-- Never commit credentials or customer source files to this repository.
-- Before processing real customer records or accepting payment, an authorised adult business representative must approve contracts, data-processing terms, privacy obligations, payment-account ownership and customer onboarding.
+## Architecture
 
-## Cloudflare
+- Cloudflare Pages static application and Pages Functions.
+- Cloudflare D1 for account-scoped workspace records and task history.
+- Deterministic AR engine at `functions/lib/ar-recovery-engine.js`.
+- Authenticated AR endpoint at `POST /api/ar/recover`.
+- Dedicated private AR workspace at `/ar.html`.
+- Existing account, session, operator and billing infrastructure is shared with the commercial reconciliation workspace.
 
-The Pages project uses Cloudflare Pages Functions, D1 and Workers AI. A private R2 bucket could not be created because R2 has not been enabled on the account. The D1 schema is in migrations/.
+The uploaded CSV is processed in memory and is not stored as a source file. Derived task outputs are stored in D1 under the authenticated account. Review retention and deletion behaviour are described in `privacy.html`; scheduled deletion is not guaranteed.
 
-## Validation
+## Run locally
 
-Run with Node.js 22 or later:
+Requires Node.js 22 or later.
 
-    npm test
+```sh
+npm test
+```
 
-The GitHub Actions workflow also checks syntax for all Pages Functions and runs the platform/reconciliation assertions.
+The test suite includes AR parser, schema, duplicate detection, evidence mapping, currency separation and invalid amount checks, alongside the existing platform tests.
+
+## Deployment and commercial readiness
+
+Deploy using the existing Cloudflare Pages project and D1 binding in `wrangler.toml`. Confirm all Pages Functions, migrations, bindings, environment secrets, domain, security headers and production routes in the actual Cloudflare account before accepting customer data.
+
+PayPal subscription plumbing is present in the existing application, but checkout is not considered commercially active until the authorised merchant account holder has confirmed eligibility, configured approved plans and verified live webhooks. Do not claim a customer has paid until payment is confirmed server-side.
+
+Before real customer onboarding, an authorised adult business representative must approve the contracting entity, pricing, customer terms, confidentiality and data-processing agreements, privacy obligations, payment-account ownership and support process. Never commit credentials or customer records.
 
 ## Commercial status
 
-The product is in design-partner validation. No paying customer, recurring contract, recovery result, ROI, testimonial or market share is claimed. The public site is designed to capture qualified inbound enquiries; it cannot guarantee inbound demand or same-day sales.
+No paying customer, recovery result, ROI, testimonial or customer validation is claimed. The software can support a supervised design-partner pilot after deployment and operational verification; it cannot guarantee inbound demand or same-day revenue.
