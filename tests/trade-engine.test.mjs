@@ -13,6 +13,8 @@ test('supports escaped quotes, commas and newlines inside quoted fields', () => 
   const rows = parseTradeCsv(header + '\n"2026-10","North, West","SKU ""A""",10,8,5,13,100,90');
   assert.equal(rows[0].distributor, 'North, West');
   assert.equal(rows[0].sku, 'SKU "A"');
+  const multiline = parseTradeCsv('period,distributor,sku\n2026-10,"North\nWest",SKU-1');
+  assert.equal(multiline[0].distributor, 'North\nWest');
 });
 
 test('rejects unclosed quoted fields', () => {
@@ -36,8 +38,8 @@ test('rejects non-empty overflow cells but tolerates trailing empty cells', () =
 
 test('requires text input, a header and at least one data row', () => {
   assert.throws(() => parseTradeCsv(null), /must be text/i);
-  assert.throws(() => parseTradeCsv(''), /empty/i);
-  assert.throws(() => parseTradeCsv(header), /at least one data row/i);
+  assert.throws(() => parseTradeCsv(''), /header and at least one data row/i);
+  assert.throws(() => parseTradeCsv(header), /header and at least one data row/i);
 });
 
 test('reports missing commercial identifiers separately from numeric gaps', () => {
@@ -52,7 +54,7 @@ test('does not classify an incomplete row as a duplicate of another incomplete r
 });
 
 test('flags duplicate keys, stock variance and scheme variance with source rows', () => {
-  const csv = header + '\n' + valid + '\n' + valid;
+  const csv = header + '\n' + valid + '\n2026-10,North,SKU-1,10,8,5,12,100,90';
   const report = analyseTradeRows(parseTradeCsv(csv));
   assert.ok(report.findings.some(f => f.code === 'DUPLICATE_PERIOD_KEY' && f.row === 3));
   assert.ok(report.findings.some(f => f.code === 'STOCK_ROLL_FORWARD'));
