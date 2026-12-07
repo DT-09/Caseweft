@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {parseTradeCsv,analyseTradeRows} from '../functions/lib/trade-engine.js';
 const row=(period,opening,primary,secondary,closing,extra={})=>({period,distributor:'North',sku:'SKU-1',opening_stock:String(opening),primary_sales:String(primary),secondary_sales:String(secondary),closing_stock:String(closing),scheme_claimed:'0',scheme_approved:'0',...extra});
 test('reconciles stock roll-forward and available stock independently',()=>{
- const r=analyseTradeRows([row('2026-10',10,5,20,-5)]);
+ const r=analyseTradeRows([row('2026-10',10,5,20,0)]);
  assert.ok(r.findings.some(x=>x.code==='STOCK_ROLL_FORWARD'));
  assert.ok(r.findings.some(x=>x.code==='SECONDARY_SALES_EXCEED_AVAILABLE_STOCK'));
  assert.equal(r.engine.version,'2.0.0');
