@@ -5,7 +5,9 @@ import {parseArCsv,analyseArRows} from '../functions/lib/ar-recovery-engine.js';
 const base=(overrides={})=>({_source_row:2,customer:'Retailer A',deduction_id:'D-001',deduction_date:'2026-11-01',invoice_number:'INV-1',reason_code:'shortage',deduction_amount:'20.00',currency:'INR',invoice_amount:'100.00',paid_amount:'80.00',remittance_reference:'REM-1',shipment_reference:'POD-1',...overrides});
 
 test('CSV parser preserves quoted commas and escaped quotes',()=>{
- const rows=parseArCsv('customer,deduction_id,deduction_date,invoice_number,reason_code,deduction_amount,currency,notes\n"Retailer, A",D1,2026-11-01,I1,shortage,10,INR,"said ""short"" "');
+ const csv=`customer,deduction_id,deduction_date,invoice_number,reason_code,deduction_amount,currency,notes
+"Retailer, A",D1,2026-11-01,I1,shortage,10,INR,"said ""short"" "`;
+ const rows=parseArCsv(csv);
  assert.equal(rows[0].customer,'Retailer, A');
  assert.equal(rows[0].notes,'said "short" ');
 });
