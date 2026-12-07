@@ -3,5 +3,5 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },
-  "scripts": { "test": "node scripts/validate.mjs" }
+  "scripts": { "test": "node --test tests/*.test.js && node scripts/validate.mjs" }
 }
