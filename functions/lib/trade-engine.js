@@ -5,17 +5,60 @@ const REQUIRED=['period','distributor','sku','opening_stock','primary_sales','se
 const norm=v=>String(v??'').trim().toLowerCase().replace(/\s+/g,' ');
 const numeric=v=>{if(v===null||v===undefined||String(v).trim()==='')return null;const s=String(v).trim();if(!/^-?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(s))return null;const n=Number(s.replace(/,/g,''));return Number.isFinite(n)?n:null;};
 const periodIndex=v=>{const m=/^(\d{4})-(\d{2})(?:-\d{2})?$/.exec(String(v??'').trim());if(!m)return null;const y=Number(m[1]),mo=Number(m[2]);return mo>=1&&mo<=12?y*12+mo-1:null;};
-export function parseTradeCsv(input){
- if(typeof input!=='string')throw new Error('CSV input must be text.');
- const records=[];let row=[],cell='',quoted=false;
- for(let i=0;i<input.length;i++){const c=input[i];if(quoted){if(c==='"'&&input[i+1]==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"'){if(cell.length)throw new Error('CSV contains a quote inside an unquoted field.');quoted=true;}else if(c===','){row.push(cell);cell='';}else if(c==='\n'){row.push(cell.replace(/\r$/,''));if(row.some(v=>v.trim()))records.push(row);row=[];cell='';}else cell+=c;}
- if(quoted)throw new Error('CSV contains an unclosed quoted field.');
- row.push(cell.replace(/\r$/,''));if(row.some(v=>v.trim()))records.push(row);
- if(records.length<2)throw new Error('CSV needs a header and at least one data row.');
- const headers=records.shift().map(v=>norm(v).replace(/[ -]+/g,'_'));
- if(headers.some(v=>!v)||new Set(headers).size!==headers.length)throw new Error('CSV headers must be non-empty and unique.');
- return records.map((values,i)=>{if(values.length>headers.length)throw new Error('CSV row '+(i+2)+' has more fields than the header.');const item={_source_row:i+2};headers.forEach((h,c)=>item[h]=String(values[c]??'').trim());return item;});
+export function parseTradeCsv(input) {
+  if (typeof input !== 'string') throw new TypeError('CSV input must be text.');
+  const records = [];
+  let row = [], cell = '', state = 'field';
+  const pushRecord = () => {
+    row.push(cell);
+    if (row.some(value => value.trim() !== '')) records.push(row);
+    row = []; cell = '';
+  };
+
+  for (let i = 0; i < input.length; i += 1) {
+    const char = input[i];
+    if (state === 'quoted') {
+      if (char === '"') {
+        if (input[i + 1] === '"') { cell += '"'; i += 1; }
+        else state = 'after-quote';
+      } else cell += char;
+      continue;
+    }
+    if (state === 'after-quote') {
+      if (char === ',') { row.push(cell); cell = ''; state = 'field'; }
+      else if (char === '\n') { pushRecord(); state = 'field'; }
+      else if (char === '\r' && input[i + 1] === '\n') { pushRecord(); i += 1; state = 'field'; }
+      else if (char === ' ' || char === '\t') { /* allow whitespace after a quoted field */ }
+      else throw new Error('Unexpected character after a closing quote at character ' + (i + 1) + '.');
+      continue;
+    }
+    if (char === '"') {
+      if (cell.length !== 0) throw new Error('A quoted CSV field must start with a quote at character ' + (i + 1) + '.');
+      state = 'quoted';
+    } else if (char === ',') { row.push(cell); cell = ''; }
+    else if (char === '\n') pushRecord();
+    else if (char === '\r' && input[i + 1] === '\n') { pushRecord(); i += 1; }
+    else cell += char;
+  }
+  if (state === 'quoted') throw new Error('CSV contains an unclosed quoted field.');
+  row.push(cell.replace(/\r$/, ''));
+  if (row.some(value => value.trim() !== '')) records.push(row);
+  if (records.length < 2) throw new Error('CSV must contain a header and at least one data row.');
+
+  const headers = records.shift().map(value => norm(value).replace(/[ -]+/g, '_'));
+  if (headers.some(value => !value)) throw new Error('CSV contains an empty column heading.');
+  if (new Set(headers).size !== headers.length) throw new Error('CSV contains duplicate column headings.');
+
+  return records.map((values, index) => {
+    if (values.length > headers.length && values.slice(headers.length).some(value => value.trim() !== '')) {
+      throw new Error('CSV row ' + (index + 2) + ' has more values than the header.');
+    }
+    const item = { _source_row: index + 2 };
+    headers.forEach((header, column) => { item[header] = String(values[column] ?? '').trim(); });
+    return item;
+  });
 }
+
 const nextEvidence={
  DUPLICATE_PERIOD_KEY:'Compare invoice or transaction identifiers. Confirm whether repeated keys are split lines or duplicate exports.',
  STOCK_ROLL_FORWARD:'Check returns, transfers, stock adjustments, cut-off, units of measure and source extracts before any adjustment.',
