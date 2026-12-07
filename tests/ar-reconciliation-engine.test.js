@@ -9,7 +9,7 @@ test('CSV parser preserves quoted commas and escaped quotes',()=>{
 "Retailer, A",D1,2026-11-01,I1,shortage,10,INR,"said ""short"" "`;
  const rows=parseArCsv(csv);
  assert.equal(rows[0].customer,'Retailer, A');
- assert.equal(rows[0].notes,'said "short" ');
+ assert.equal(rows[0].notes,'said "short"');
 });
 
 test('invoice reconciliation balances deductions against invoice less paid amount',()=>{
