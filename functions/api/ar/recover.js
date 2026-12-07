@@ -1,5 +1,6 @@
 import {json,currentAccount,audit} from '../../lib/auth.js';
 import {parseArCsv,analyseArRows} from '../../lib/ar-recovery-engine.js';
+import {claimTrialSlot,releaseTrialSlot} from '../../lib/trial-slot.js';
 
 export async function onRequestPost({request,env}){
  const account=await currentAccount(request,env);
@@ -12,6 +13,9 @@ export async function onRequestPost({request,env}){
  if(account.plan==='suspended'||account.subscription_status==='suspended')return json({error:'This workspace is suspended.'},403);
  const paid=account.subscription_status==='active'&&['starter','growth','scale'].includes(account.plan);
  const now=new Date(),monthStart=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1)).toISOString();
+ // Enforce the published 90-day history window for both AR and reconciliation jobs.
+ await env.CASEWEFT_DB.prepare('DELETE FROM agent_jobs WHERE account_id=? AND created_at<?')
+  .bind(account.id,new Date(Date.now()-90*86400000).toISOString()).run();
  const usage=await env.CASEWEFT_DB.prepare('SELECT COUNT(*) AS count FROM agent_jobs WHERE account_id=? AND created_at>=?').bind(account.id,monthStart).first();
  const caps={starter:10,growth:50,scale:200};
  if(paid&&(usage?.count||0)>=caps[account.plan])return json({error:'Monthly task allowance reached.'},429);
@@ -50,9 +54,19 @@ export async function onRequestPost({request,env}){
  }
  execution.splice(4,0,{stage:'ai_commentary',status:intelligence.status==='completed'?'completed':intelligence.status,detail:'AI may explain supplied findings only; it cannot change calculations or make entitlement decisions.'});
  const result={report,intelligence,execution,filename,createdAt,jobId:id,product:'ar_recovery'};
- await env.CASEWEFT_DB.prepare('INSERT INTO agent_jobs (id,account_id,job_type,status,input_json,result_json,created_at,completed_at) VALUES (?,?,?,?,?,?,?,?)')
-  .bind(id,account.id,'ar_recovery','completed',JSON.stringify({filename,rows:rows.length,engine:report.engine}),JSON.stringify(result),createdAt,createdAt).run();
- if(!paid)await env.CASEWEFT_DB.prepare('UPDATE accounts SET trial_used=1,updated_at=? WHERE id=?').bind(createdAt,account.id).run();
+ // Reserve the free task atomically. This closes the race where concurrent AR
+ // requests could both pass the trial_used read and consume multiple free runs.
+ const trialReserved=!paid;
+ if(trialReserved&&!await claimTrialSlot(env.CASEWEFT_DB,account.id)){
+  return json({error:'Your one-task trial has been used. Activate paid access to continue.'},402);
+ }
+ try{
+  await env.CASEWEFT_DB.prepare('INSERT INTO agent_jobs (id,account_id,job_type,status,input_json,result_json,created_at,completed_at) VALUES (?,?,?,?,?,?,?,?)')
+   .bind(id,account.id,'ar_recovery','completed',JSON.stringify({filename,rows:rows.length,engine:report.engine}),JSON.stringify(result),createdAt,createdAt).run();
+ }catch(error){
+  if(trialReserved)await releaseTrialSlot(env.CASEWEFT_DB,account.id).catch(()=>{});
+  throw error;
+ }
  await audit(env,account.id,'ar_recovery_completed',id,{rows:rows.length,cases:report.totals.cases,findings:report.totals.findings,engine:report.engine.version});
  return json({ok:true,...result},201);
 }
