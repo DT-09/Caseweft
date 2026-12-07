@@ -29,7 +29,7 @@ assert.ok(ar.includes('id="arReconciliation"')&&ar.includes('id="arIntelligence"
 assert.ok(arJs.includes('r.reconciliation')&&arJs.includes('data.intelligence?.summary'),'AR workspace must render reconciliation and AI commentary.');
 const arEngine=await import('../functions/lib/ar-recovery-engine.js');
 assert.ok(typeof arEngine.analyseArRows==='function'&&typeof arEngine.parseArCsv==='function');
-const arSample='customer,deduction_id,deduction_date,invoice_number,reason_code,deduction_amount,currency,invoice_amount,paid_amount\\nRetailer A,D1,2026-11-01,INV-1,shortage,20,INR,100,80';
+const arSample='customer,deduction_id,deduction_date,invoice_number,reason_code,deduction_amount,currency,invoice_amount,paid_amount\nRetailer A,D1,2026-11-01,INV-1,shortage,20,INR,100,80';
 const arRows=arEngine.parseArCsv(arSample);
 const arReport=arEngine.analyseArRows(arRows);
 assert.equal(arReport.engine.version,'1.1.0');
