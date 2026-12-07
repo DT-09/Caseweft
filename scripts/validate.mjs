@@ -24,7 +24,7 @@ for(const id of ['arFile','arFileName','arSample','arRun','arStatus','arResults'
  assert.ok(arJs.includes("'"+id+"'")||arJs.includes('"'+id+'"'),'AR recovery workspace does not use '+id);
 }
 assert.ok(ar.includes('ar-workspace.js'),'AR recovery page must load its workspace controller.');
-assert.ok(html.includes('href="/app.html"'),'Public site must link to the customer workspace.');
+assert.ok(ar.includes('href="/app.html"'),'AR recovery page must link to the customer workspace.');
 assert.ok(html.includes('href="privacy.html"'));
 assert.ok(engine&&typeof engine.parseCSV==='function'&&typeof engine.analyse==='function');
 assert.ok(js.includes("fetch('/api/lead'"));
