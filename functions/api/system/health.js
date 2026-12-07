@@ -7,13 +7,13 @@ export async function onRequestGet({request,env}){
  try{await env.CASEWEFT_DB.prepare('SELECT 1 AS ok').first();database='connected';}catch{}
  const billing=Boolean(env.PAYPAL_CLIENT_ID&&env.PAYPAL_CLIENT_SECRET&&env.PAYPAL_WEBHOOK_ID&&env.PAYPAL_PLAN_STARTER_ID&&env.PAYPAL_PLAN_GROWTH_ID&&env.PAYPAL_PLAN_SCALE_ID);
  return json({
-  service:'Caseweft Commercial Intelligence',
-  release:'platform-engine-v2',
+  service:'Caseweft AR Recovery',
+  release:'ar-recovery-pilot-v1',
   region:'Cloudflare edge runtime',
   components:{
    api:{status:'online',mode:'Cloudflare Pages Functions'},
    database:{status:database,technology:'Cloudflare D1'},
-   agent:{status:'online',mode:'synchronous bounded execution',engine:'Caseweft Trade Engine 2.0.0'},
+   agent:{status:'online',mode:'synchronous bounded execution',engine:'Caseweft AR Recovery Engine 1.0.0; commercial reconciliation engine retained separately'},
    aiCommentary:{status:env.AI?'configured':'not_configured',provider:'Cloudflare Workers AI',role:'commentary only; cannot modify deterministic findings'},
    billing:{status:billing?'configured':'not_configured',provider:'PayPal Subscriptions'},
    objectStorage:{status:env.CASEWEFT_R2?'configured':'not_configured',provider:'Cloudflare R2',purpose:'not enabled for source-file retention'}
