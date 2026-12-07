@@ -9,11 +9,11 @@ function mockDb(){
   prepare(sql){
    return {bind(){
     return {async run(){
-     if(sql.includes('trial_used=1')&&sql.includes('trial_used=0')){
+     if(sql.includes('SET trial_used=1')&&sql.includes('trial_used=0')){
       if(used)return {meta:{changes:0}};
       used=true;return {meta:{changes:1}};
      }
-     if(sql.includes('trial_used=0')){const changed=used?1:0;used=false;return {meta:{changes:changed}};}
+     if(sql.includes('SET trial_used=0')){const changed=used?1:0;used=false;return {meta:{changes:changed}};}
      throw new Error('Unexpected SQL in test: '+sql);
     }};
    }};
