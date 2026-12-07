@@ -46,7 +46,8 @@
     const csv=rows.map(row=>row.map(v=>{const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',')).join('\r\n');
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='caseweft-variance-register.csv';a.click();URL.revokeObjectURL(url);
   });
-  }\n  const toggle=$('menuToggle'),nav=document.querySelector('.main-nav');
+  }
+  const toggle=$('menuToggle'),nav=document.querySelector('.main-nav');
   toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close navigation':'Open navigation');});
   nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');}));
 
