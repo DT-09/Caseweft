@@ -3,7 +3,7 @@
  * Deterministic calculations only. AI may explain these results but cannot alter them.
  */
 const REQUIRED = ['period','distributor','sku','opening_stock','primary_sales','secondary_sales','closing_stock','scheme_claimed','scheme_approved'];
-const norm = value => String(value ?? '').trim().toLowerCase().replace(/\\s+/g,' ');
+const norm = value => String(value ?? '').trim().toLowerCase().replace(/\s+/g,' ');
 const numeric = value => {
   if (value === null || value === undefined || String(value).trim() === '') return null;
   const parsed = Number(String(value).replace(/,/g,'').trim());
@@ -31,9 +31,9 @@ export function parseTradeCsv(input) {
     }
     if (state === 'after-quote') {
       if (char === ',') { row.push(cell); cell = ''; state = 'field'; }
-      else if (char === '\\n') { pushRecord(); state = 'field'; }
-      else if (char === '\\r' && input[i + 1] === '\\n') { pushRecord(); i += 1; state = 'field'; }
-      else if (char === ' ' || char === '\\t') { /* allow whitespace after a quoted field */ }
+      else if (char === '\n') { pushRecord(); state = 'field'; }
+      else if (char === '\r' && input[i + 1] === '\n') { pushRecord(); i += 1; state = 'field'; }
+      else if (char === ' ' || char === '\t') { /* allow whitespace after a quoted field */ }
       else throw new Error('Unexpected character after a closing quote at character ' + (i + 1) + '.');
       continue;
     }
@@ -41,12 +41,12 @@ export function parseTradeCsv(input) {
       if (cell.length !== 0) throw new Error('A quoted CSV field must start with a quote at character ' + (i + 1) + '.');
       state = 'quoted';
     } else if (char === ',') { row.push(cell); cell = ''; }
-    else if (char === '\\n') pushRecord();
-    else if (char === '\\r' && input[i + 1] === '\\n') { pushRecord(); i += 1; }
+    else if (char === '\n') pushRecord();
+    else if (char === '\r' && input[i + 1] === '\n') { pushRecord(); i += 1; }
     else cell += char;
   }
   if (state === 'quoted') throw new Error('CSV contains an unclosed quoted field.');
-  row.push(cell.replace(/\\r$/, ''));
+  row.push(cell.replace(/\r$/, ''));
   if (row.some(value => value.trim() !== '')) records.push(row);
   if (records.length < 2) throw new Error('CSV must contain a header and at least one data row.');
 
