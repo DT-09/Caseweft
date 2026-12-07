@@ -19,7 +19,12 @@ for(const id of ['menuToggle','leadForm','leadSubmit','leadStatus']){
  assert.ok(html.includes('id="'+id+'"'),'Missing public UI element '+id);
  assert.ok(js.includes("'"+id+"'")||js.includes('"'+id+'"'),'Public UI does not use '+id);
 }
-for(const id of ['arFile','arFileName','arSample','arRun','arStatus','arResults','arMeta','arExport','arKpis','arCases','arFindings','arLimitations']){\n assert.ok(ar.includes('id="'+id+'"'),'Missing AR recovery UI element '+id);\n assert.ok(arJs.includes("'"+id+"'")||arJs.includes('"'+id+'"'),'AR recovery workspace does not use '+id);\n}\nassert.ok(ar.includes('ar-workspace.js'),'AR recovery page must load its workspace controller.');\nassert.ok(html.includes('href="/app.html"'),'Public site must link to the customer workspace.');
+for(const id of ['arFile','arFileName','arSample','arRun','arStatus','arResults','arMeta','arExport','arKpis','arCases','arFindings','arLimitations']){
+ assert.ok(ar.includes('id="'+id+'"'),'Missing AR recovery UI element '+id);
+ assert.ok(arJs.includes("'"+id+"'")||arJs.includes('"'+id+'"'),'AR recovery workspace does not use '+id);
+}
+assert.ok(ar.includes('ar-workspace.js'),'AR recovery page must load its workspace controller.');
+assert.ok(html.includes('href="/app.html"'),'Public site must link to the customer workspace.');
 assert.ok(html.includes('href="privacy.html"'));
 assert.ok(engine&&typeof engine.parseCSV==='function'&&typeof engine.analyse==='function');
 assert.ok(js.includes("fetch('/api/lead'"));
@@ -32,7 +37,8 @@ assert.ok(api.includes('PBKDF2')&&api.includes('HttpOnly; Secure; SameSite=Lax')
 assert.ok(api.includes('CASEWEFT_SIGNUP_CODE')&&api.includes('CASEWEFT_OPERATOR_TOKEN'));
 assert.ok(api.includes('trial_used')&&api.includes('subscription_status'));
 assert.ok(api.includes('env.AI.run')&&api.includes('agent_feedback')&&api.includes('billing_events'));
-assert.ok(api.includes('verify-webhook-signature'),'PayPal webhooks must be cryptographically verified.');\nassert.ok(api.includes('extractPayPalSubscriptionId'),'PayPal sale events must resolve their subscription reference.');
+assert.ok(api.includes('verify-webhook-signature'),'PayPal webhooks must be cryptographically verified.');
+assert.ok(api.includes('extractPayPalSubscriptionId'),'PayPal sale events must resolve their subscription reference.');
 assert.ok(operatorHtml.includes('noindex,nofollow')&&operatorHtml.includes('operationsCard'));
 assert.ok(operatorJs.includes('data-suspend')&&operatorJs.includes('data-account-delete')&&operatorJs.includes('/api/operator/workspaces'));
 assert.ok(!html.includes('operator.html')&&!workspace.includes('operator.html'));
