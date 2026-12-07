@@ -7,7 +7,7 @@ const html=read('index.html'),js=read('app.js'),css=read('styles.css'),engine=gl
 const workspace=read('app.html'),workspaceJs=read('workspace.js'),operatorHtml=read('operator.html'),operatorJs=read('operator.js');
 const privacy=read('privacy.html'),wrangler=read('wrangler.toml');
 const apiFiles=[
- 'functions/lib/auth.js','functions/api/auth/register.js','functions/api/auth/login.js','functions/api/auth/me.js','functions/api/auth/logout.js',
+ 'functions/lib/auth.js','functions/api/system/health.js','functions/api/auth/register.js','functions/api/auth/login.js','functions/api/auth/me.js','functions/api/auth/logout.js',
  'functions/api/agent/run.js','functions/api/agent/jobs/[id].js','functions/api/agent/jobs/[id]/feedback.js',
  'functions/api/billing/config.js','functions/api/billing/confirm.js','functions/api/billing/webhook.js',
  'functions/api/operator/leads.js','functions/api/operator/leads/[id].js','functions/api/operator/workspaces.js','functions/api/operator/workspaces/[id].js'
@@ -23,6 +23,7 @@ assert.ok(html.includes('href="privacy.html"'));
 assert.ok(engine&&typeof engine.parseCSV==='function'&&typeof engine.analyse==='function');
 assert.ok(js.includes("fetch('/api/lead'"));
 assert.ok(!/fetch\s*\(\s*(?:file|input|formData|upload)/i.test(js),'Public demo must not upload selected files.');
+assert.ok(workspace.includes('id="systemHealthGrid"')&&workspaceJs.includes('/api/system/health'));
 assert.ok(workspace.includes('noindex,nofollow')&&workspace.includes('id="csvFile"')&&workspace.includes('id="paypalStarter"')&&workspace.includes('id="downloadReviewPack"'));
 assert.ok(workspaceJs.includes('/api/auth/login')&&workspaceJs.includes('/api/auth/register')&&workspaceJs.includes('/api/agent/run'));
 assert.ok(workspaceJs.includes('/api/agent/jobs/')&&workspaceJs.includes('downloadReviewPack')&&workspaceJs.includes('/api/billing/config')&&workspaceJs.includes('/api/billing/confirm'));
@@ -50,4 +51,17 @@ assert.ok(report.findings.every(f=>f.row!==undefined&&f.nextAction));
 const csv='period,distributor,sku,opening_stock,primary_sales,secondary_sales,closing_stock,scheme_claimed,scheme_approved\n2026-10,A,X,10,8,12,5,120,100';
 assert.equal(engine.parseCSV(csv).length,1);
 assert.ok(css.includes('.demo-shell')&&css.includes('.module-grid')&&css.includes('.lead-form'));
-console.log('Caseweft public demo, workspace, agent, authentication, billing, operator controls and reconciliation tests passed.');
+
+const sharedEngine=await import('../functions/lib/trade-engine.js');
+const sharedRows=sharedEngine.parseTradeCsv(csv);
+const sharedReport=sharedEngine.analyseTradeRows(sharedRows);
+assert.equal(sharedReport.engine.name,'Caseweft Trade Engine');
+assert.equal(sharedReport.totals.rows,1);
+assert.ok(sharedReport.checksRun.length>=7);
+assert.ok(sharedReport.findings.every(f=>f.row!==undefined&&f.nextAction));
+const agentRoute=read('functions/api/agent/run.js');
+assert.ok(agentRoute.includes("from '../../lib/trade-engine.js'"),'Agent API must use the shared deterministic engine.');
+assert.ok(!agentRoute.includes('function analyse('),'Agent API must not maintain a second divergent rules engine.');
+assert.ok(agentRoute.includes('human_review')&&agentRoute.includes('execution'),'Agent must expose its execution trace and human approval boundary.');
+
+console.log('Caseweft public demo, workspace, shared engine, agent execution trace, authentication, billing and operator controls tests passed.');
