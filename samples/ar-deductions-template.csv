@@ -1,0 +1,4 @@
+customer,deduction_id,deduction_date,invoice_number,reason_code,deduction_amount,currency,invoice_amount,paid_amount,invoice_date,remittance_reference,shipment_reference,po_reference,claim_reference,notes
+Northstar Retail,D-1001,2026-11-02,INV-2026-100,shortage,1250.00,INR,10000.00,8750.00,2026-10-18,REM-7781,POD-551,PO-882,,Fictional sample row
+Northstar Retail,D-1002,2026-11-04,INV-2026-104,pricing,480.00,INR,8400.00,7920.00,2026-10-20,REM-7784,,PO-889,,
+Harbour Stores,D-2001,2026-11-08,INV-2026-211,promotion,2200.00,INR,18000.00,15800.00,2026-10-24,REM-8820,,,CLAIM-44,Fictional sample row
