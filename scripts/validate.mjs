@@ -8,7 +8,7 @@ const workspace=read('app.html'),workspaceJs=read('workspace.js'),operatorHtml=r
 const ar=read('ar.html'),arJs=read('ar-workspace.js');
 const privacy=read('privacy.html'),wrangler=read('wrangler.toml');
 const apiFiles=[
- 'functions/lib/auth.js','functions/lib/paypal-webhook.js','functions/api/system/health.js','functions/api/auth/register.js','functions/api/auth/login.js','functions/api/auth/me.js','functions/api/auth/logout.js',
+ 'functions/lib/auth.js','functions/lib/paypal-webhook.js','functions/lib/trial-slot.js','functions/api/system/health.js','functions/api/auth/register.js','functions/api/auth/login.js','functions/api/auth/me.js','functions/api/auth/logout.js',
  'functions/api/agent/run.js','functions/api/agent/jobs/[id].js','functions/api/agent/jobs/[id]/feedback.js',
  'functions/api/billing/config.js','functions/api/billing/confirm.js','functions/api/billing/webhook.js',
  'functions/api/operator/leads.js','functions/api/operator/leads/[id].js','functions/api/operator/workspaces.js','functions/api/operator/workspaces/[id].js'
@@ -39,6 +39,8 @@ assert.ok(api.includes('trial_used')&&api.includes('subscription_status'));
 assert.ok(api.includes('env.AI.run')&&api.includes('agent_feedback')&&api.includes('billing_events'));
 assert.ok(api.includes('verify-webhook-signature'),'PayPal webhooks must be cryptographically verified.');
 assert.ok(api.includes('extractPayPalSubscriptionId'),'PayPal sale events must resolve their subscription reference.');
+assert.ok(api.includes('claimTrialSlot')&&api.includes('releaseTrialSlot'),'Trial reservations must be atomic and recoverable if job creation fails.');
+assert.ok(read('functions/api/agent/run.js').includes('claimTrialSlot'),'Agent route must atomically claim the one-task trial before accepting a job.');
 assert.ok(operatorHtml.includes('noindex,nofollow')&&operatorHtml.includes('operationsCard'));
 assert.ok(operatorJs.includes('data-suspend')&&operatorJs.includes('data-account-delete')&&operatorJs.includes('/api/operator/workspaces'));
 assert.ok(!html.includes('operator.html')&&!workspace.includes('operator.html'));
