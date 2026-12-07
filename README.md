@@ -8,13 +8,15 @@ Caseweft is a controlled AR operations workspace for businesses that sell throug
 
 - Accepts customer-approved CSV deduction registers (maximum 500 KB / 3,000 rows).
 - Validates case identity, deduction IDs, invoice references, amounts and currency codes.
-- Flags repeated deduction IDs, incomplete case identity, invalid amounts/currencies, missing reason codes and invoice/payment/deduction arithmetic inconsistencies.
+- Flags repeated customer-scoped deduction IDs, incomplete case identity, invalid amounts/currencies and missing reason codes.
+- Groups deductions by customer, invoice and currency; checks invoice and paid-amount consistency across linked rows; compares total deductions with the implied unpaid invoice balance.
+- Reports conflicting source values and balance variances without silently selecting a value.
 - Classifies common deduction reasons: shortage, damage, pricing, promotion and compliance.
 - Creates a case register with source-row references, priority signals and evidence checklists.
 - Exports the case register as CSV.
 - Stores derived results in the authenticated customer's existing private workspace history.
 
-The AR engine is deterministic. Optional AI commentary is not used to determine entitlement, calculate recoveries or approve financial actions.
+The AR engine is deterministic and now performs invoice-level arithmetic reconciliation when linked rows contain consistent invoice and paid amounts. An optional Cloudflare Workers AI commentary layer explains deterministic findings and suggests evidence checks; it cannot alter calculations, determine entitlement, calculate recovery probabilities or approve financial actions. If the AI binding is unavailable, the workflow falls back to deterministic outputs.
 
 ## What it does not yet do
 
@@ -23,6 +25,7 @@ This is an early controlled pilot, not a production-grade autonomous recovery se
 - Connect directly to retailer portals, ERP, accounting, EDI, WMS or TMS systems.
 - Parse PDF/email evidence, perform OCR or ingest XLSX workbooks.
 - Verify contractual entitlement or determine that a deduction is invalid.
+- Authenticate or parse the original evidence files; supplied document references are pointers, not verified documents.
 - Automatically assemble original evidence files into a complete dispute dossier.
 - Submit disputes, send retailer emails, execute follow-ups or verify cash recovery.
 - Run scheduled background monitoring or guarantee recovery outcomes.
