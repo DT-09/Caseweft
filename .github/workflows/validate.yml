@@ -14,7 +14,8 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: |
-          node --check app.js\n          node --check ar-workspace.js
+          node --check app.js
+          node --check ar-workspace.js
           node --check workspace.js
           node --check operator.js
           node --check trade-engine.js
