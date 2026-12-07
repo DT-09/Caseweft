@@ -6,11 +6,11 @@
 const REQUIRED = ['customer','deduction_id','deduction_date','invoice_number','reason_code','deduction_amount','currency'];
 const OPTIONAL = ['invoice_amount','paid_amount','invoice_date','remittance_reference','shipment_reference','po_reference','claim_reference','notes'];
 const text = v => String(v ?? '').trim();
-const norm = v => text(v).toLowerCase().replace(/\\s+/g,' ');
+const norm = v => text(v).toLowerCase().replace(/\s+/g,' ');
 function amount(v) {
   if (v === null || v === undefined || text(v) === '') return null;
   const s = text(v).replace(/,/g,'');
-  if (!/^-?\\d+(?:\\.\\d{1,2})?$/.test(s)) return null;
+  if (!/^-?\d+(?:\.\d{1,2})?$/.test(s)) return null;
   const n = Number(s);
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
 }
@@ -25,11 +25,11 @@ export function parseArCsv(input) {
     if(quoted){if(c==='"'&&input[i+1]==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}
     else if(c==='"'){if(cell.length)throw new Error('CSV contains a quote inside an unquoted field.');quoted=true;}
     else if(c===','){row.push(cell);cell='';}
-    else if(c==='\\n'){row.push(cell.replace(/\\r$/,''));if(row.some(v=>v.trim()))records.push(row);row=[];cell='';}
+    else if(c==='\n'){row.push(cell.replace(/\r$/,''));if(row.some(v=>v.trim()))records.push(row);row=[];cell='';}
     else cell+=c;
   }
   if(quoted)throw new Error('CSV contains an unclosed quoted field.');
-  row.push(cell.replace(/\\r$/,''));if(row.some(v=>v.trim()))records.push(row);
+  row.push(cell.replace(/\r$/,''));if(row.some(v=>v.trim()))records.push(row);
   if(records.length<2)throw new Error('CSV needs a header and at least one deduction row.');
   const headers=records.shift().map(v=>norm(v).replace(/[ -]+/g,'_'));
   if(headers.some(v=>!v)||new Set(headers).size!==headers.length)throw new Error('CSV headers must be non-empty and unique.');
