@@ -1,5 +1,6 @@
 import {json,currentAccount,audit} from '../../lib/auth.js';
 import {parseTradeCsv,analyseTradeRows} from '../../lib/trade-engine.js';
+import {claimTrialSlot,releaseTrialSlot} from '../../lib/trial-slot.js';
 
 export async function onRequestPost({request,env}){
  const account=await currentAccount(request,env);
@@ -28,17 +29,14 @@ export async function onRequestPost({request,env}){
  // Atomically claim the one-task trial after validation but before creating a job.
  // Concurrent requests may both analyse in memory, but only one can persist a trial job.
  if(!paid){
-  const claimed=await env.CASEWEFT_DB.prepare("UPDATE accounts SET trial_used=1,updated_at=? WHERE id=? AND trial_used=0 AND subscription_status!='active'")
-   .bind(new Date().toISOString(),account.id).run();
-  if(Number(claimed?.meta?.changes||0)!==1)return json({error:'Your one-task trial has been used. Choose a paid plan to continue.'},402);
+  if(!await claimTrialSlot(env.CASEWEFT_DB,account.id))return json({error:'Your one-task trial has been used. Choose a paid plan to continue.'},402);
  }
  const id=crypto.randomUUID(),createdAt=new Date().toISOString(),filename=String(body.filename||'uploaded.csv').slice(0,120);
  try{
   await env.CASEWEFT_DB.prepare('INSERT INTO agent_jobs (id,account_id,job_type,status,input_json,result_json,created_at,completed_at) VALUES (?,?,?,?,?,?,?,?)')
    .bind(id,account.id,'trade_reconciliation','running',JSON.stringify({filename,rows:rows.length,engine:report.engine}),null,createdAt,null).run();
  }catch(error){
-  if(!paid)await env.CASEWEFT_DB.prepare('UPDATE accounts SET trial_used=0,updated_at=? WHERE id=? AND trial_used=1')
-   .bind(new Date().toISOString(),account.id).run();
+  if(!paid)await releaseTrialSlot(env.CASEWEFT_DB,account.id);
   throw error;
  }
 
