@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#11130f">
 <meta name="description" content="Caseweft helps finance teams investigate retailer and distributor deductions with traceable cases and evidence-led review.">
 <meta property="og:title" content="Caseweft — Recover what your business is owed">
-<meta property="og:description" content="Reconcile distributor sales, stock movement and scheme claims. Find the variance. Trace the evidence. Keep the decision with finance.">\n<meta property="og:type" content="website">\n<meta name="twitter:card" content="summary_large_image">\n<link rel="canonical" href="https://caseweft.pages.dev/">
+<meta property="og:description" content="Reconcile distributor sales, stock movement and scheme claims. Find the variance. Trace the evidence. Keep the decision with finance.">\n<meta property="og:type" content="website">\n<meta name="twitter:card" content="summary_large_image">\n<link rel="canonical" href="https://caseweft-ai.pages.dev/">
 <title>Caseweft — AR Deduction Recovery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,23 +71,15 @@
 </section>
 
 <section class="demo" id="demo">
-  <div class="demo-head"><div><div class="section-tag">04 / INTERACTIVE ENGINE PREVIEW</div><h2>Run a <em>commercial review.</em></h2><p>The public sample is illustrative. The authenticated AR workspace processes approved CSV files securely on the server; do not upload confidential files until customer terms are in place.</p></div><div class="demo-label"><span class="pulse"></span> AR WORKSPACE / SIGN-IN REQUIRED</div></div>
-  <div class="demo-shell">
-    <div class="demo-toolbar"><div><span class="toolbar-mark">CW</span><b>TRADE INTELLIGENCE</b><small>WORKSPACE PREVIEW</small></div><span class="demo-period">PERIOD / SAMPLE DATA</span></div>
-    <div class="demo-body">
-      <div class="demo-controls"><div class="upload-control"><label for="tradeFile">SOURCE FILE <span>CSV ONLY</span></label><input id="tradeFile" type="file" accept=".csv,text/csv"><small id="fileState">No file selected</small></div><div class="demo-buttons"><button class="button button-light" id="loadSample" type="button">Load sample dataset</button><button class="button button-outline" id="runReview" type="button">Run reconciliation ↗</button></div></div>
-      <div id="demoError" class="demo-error" role="alert" hidden></div>
-      <div id="demoResults" hidden>
-        <div class="result-top"><div><span class="section-tag">REVIEW OUTPUT</span><h3>Variance register</h3><small id="resultMeta">—</small></div><button class="button button-outline" id="downloadReport" type="button">Export findings CSV ↓</button></div>
-        <div class="kpi-grid" id="kpis"></div>
-        <div class="chart-panel"><div class="chart-title"><b>REVIEW SIGNALS</b><small>FINDINGS BY CATEGORY</small></div><div id="signalBars" class="signal-bars"></div></div>
-        <div class="table-scroll"><table><thead><tr><th>PERIOD / ROW</th><th>DISTRIBUTOR · SKU</th><th>FINDING</th><th>EVIDENCE</th><th>NEXT CHECK</th></tr></thead><tbody id="findingBody"></tbody></table></div>
-        <div class="limitations" id="limitations"></div>
-      </div>
-      <div class="demo-empty" id="demoEmpty"><div class="empty-orbit"><span>01</span><span>02</span><span>03</span></div><b>Your review starts with the records.</b><p>Open the AR Recovery Desk to investigate deduction registers and generate case records.</p></div>
-    </div>
+  <div class="demo-head"><div><div class="section-tag">04 / CASE FILE PREVIEW</div><h2>A deduction becomes<br><em>a reviewable case.</em></h2><p>Illustrative example of the records Caseweft organises. The live investigation workspace accepts a customer-approved CSV register.</p></div><div class="demo-label"><span class="pulse"></span> FICTIONAL CASE / NOT A RECOVERY CLAIM</div></div>
+  <div class="demo-shell"><div class="demo-toolbar"><div><span class="toolbar-mark">CW</span><b>AR RECOVERY DESK</b><small>CASE PREVIEW</small></div><span class="demo-period">CASE / CW-001</span></div>
+  <div class="demo-body"><div class="kpi-grid">
+    <div class="kpi"><b>₹1,250</b><span>DEDUCTION AMOUNT</span></div><div class="kpi"><b>INR</b><span>CURRENCY</span></div><div class="kpi"><b>SHORTAGE</b><span>REASON GROUP</span></div><div class="kpi"><b>REVIEW</b><span>CASE STATUS</span></div>
   </div>
-  <p class="demo-note">Fictional data. A flagged variance is not proof of loss, misconduct or fraud. Validate periods, units, returns, approvals and source records before acting.</p>
+  <div class="chart-panel"><div class="chart-title"><b>CASE EVIDENCE</b><small>REFERENCES TO COLLECT / VERIFY</small></div>
+    <div class="signal-bars"><div class="signal-bar"><label>INVOICE</label><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><small>INV-2026-100</small></div><div class="signal-bar"><label>REMITTANCE</label><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><small>REM-7781</small></div><div class="signal-bar"><label>DELIVERY</label><div class="bar-track"><div class="bar-fill" style="width:65%"></div></div><small>POD-551 · verify source</small></div><div class="signal-bar"><label>PO</label><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><small>PO-882</small></div></div>
+  </div><div class="limitations"><b>Assessment boundary</b><p>This example shows a structured case and evidence references. It does not establish that the deduction is invalid, that the retailer owes money, or that any amount has been recovered. A finance reviewer must verify the original records and approve any dispute.</p></div>
+  <div class="hero-actions" style="margin-top:22px"><a class="button button-light" href="/ar.html">Open the AR Recovery Desk ↗</a><a class="quiet-link" href="/samples/ar-deductions-template.csv">Download CSV template ↓</a></div></div></div>
 </section>
 
 <section class="trust" id="trust">
