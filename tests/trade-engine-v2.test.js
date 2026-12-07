@@ -9,7 +9,7 @@ test('reconciles stock roll-forward and available stock independently',()=>{
  assert.equal(r.engine.version,'2.0.0');
 });
 test('checks opening balance against adjacent prior-period closing balance',()=>{
- const r=analyseTradeRows([row('2026-10',10,5,3,12),row('2026-11',15,4,5,14)]);
+ const rows=[row('2026-10',10,5,3,12),row('2026-11',15,4,5,14)];rows[0]._source_row=2;rows[1]._source_row=3;const r=analyseTradeRows(rows);
  const f=r.findings.find(x=>x.code==='PERIOD_OPENING_MISMATCH');
  assert.ok(f);assert.equal(f.row,3);assert.equal(f.variance,3);assert.equal(r.continuityChecks,1);
 });
