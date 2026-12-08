@@ -8,13 +8,14 @@ export async function onRequestGet({request,env}){
  const billing=Boolean(env.PAYPAL_CLIENT_ID&&env.PAYPAL_CLIENT_SECRET&&env.PAYPAL_WEBHOOK_ID&&env.PAYPAL_PLAN_STARTER_ID&&env.PAYPAL_PLAN_GROWTH_ID&&env.PAYPAL_PLAN_SCALE_ID);
  return json({
   service:'Caseweft AR Recovery',
-  release:'ar-recovery-pilot-v1',
+  release:'receivables-operations-pilot-v1',
   region:'Cloudflare edge runtime',
   components:{
    api:{status:'online',mode:'Cloudflare Pages Functions'},
    database:{status:database,technology:'Cloudflare D1'},
-   agent:{status:'online',mode:'synchronous bounded execution',engine:'Caseweft AR Recovery Engine 1.0.0; commercial reconciliation engine retained separately'},
-   aiCommentary:{status:env.AI?'configured':'not_configured',provider:'Cloudflare Workers AI',role:'commentary only; cannot modify deterministic findings'},
+   agent:{status:'online',mode:'synchronous bounded execution',engine:'Caseweft AR Recovery Engine 1.1.0'},
+   operations:{status:'online',mode:'deterministic next-action planning',engine:'Caseweft Receivables Operations Engine 1.0.0',externalExecution:'not_enabled',outcomeVerification:'evidence-gated reviewer validation'},
+   aiCommentary:{status:env.AI?'configured':'not_configured',provider:'Cloudflare Workers AI',role:'commentary only; cannot modify deterministic findings or authorise actions'},
    billing:{status:billing?'configured':'not_configured',provider:'PayPal Subscriptions'},
    objectStorage:{status:env.CASEWEFT_R2?'configured':'not_configured',provider:'Cloudflare R2',purpose:'not enabled for source-file retention'}
   },
