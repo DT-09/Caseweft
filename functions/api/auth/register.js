@@ -13,7 +13,7 @@ export async function onRequestPost({request,env}){
     if(body.website)return json({ok:true});
     const company=clean(body.company,120),email=clean(body.email,254).toLowerCase(),password=String(body.password||'');
     const invite=String(body.invite||'');
-    if(!env.CASEWEFT_SIGNUP_CODE || invite!==env.CASEWEFT_SIGNUP_CODE)return json({error:'Workspace access is currently invitation-only. Request an invitation from Caseweft.'},403);
+    if(env.CASEWEFT_SIGNUP_CODE && invite!==env.CASEWEFT_SIGNUP_CODE)return json({error:'A valid invitation code is required for this workspace.'},403);
     if(company.length<2||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<12||password.length>128)return json({error:'Enter a company, valid email and a password of at least 12 characters.'},400);
     const exists=await env.CASEWEFT_DB.prepare('SELECT id FROM accounts WHERE email=?').bind(email).first();
     if(exists)return json({error:'An account with this email already exists.'},409);
